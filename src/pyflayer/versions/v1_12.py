@@ -1,8 +1,9 @@
 """1.12.x (combat family) adapter.
 
-1.9-1.12 keep the legacy 16-bit block-state layout and legacy chunk sections, but the chunk
-packet carries a VarInt bit mask, an opaque byte buffer and block-entity NBT records. Entity
-positions are doubles and relative moves are fixed-point multiples of 1/4096, unlike 1.8.
+1.9-1.12 keep the 16-bit block-state ids, but chunk sections use a bits-per-block palette,
+packed longs and light arrays. The chunk packet carries a VarInt bit mask, a byte buffer and
+block-entity NBT records. Entity positions are doubles and relative moves are fixed-point
+multiples of 1/4096, unlike 1.8.
 """
 
 from __future__ import annotations
@@ -21,8 +22,8 @@ from pyflayer.physics.engine import (
     SPRINT_MULTIPLIER,
 )
 from pyflayer.physics.state import PLAYER_EYE_HEIGHT, PLAYER_HEIGHT, PLAYER_WIDTH
-from pyflayer.protocol.native.chunk_data import decode_legacy_chunk
 from pyflayer.versions.base import BlockChange, PhysicsProfile, VersionAdapter
+from pyflayer.versions.v1_12_chunk import decode_combat_chunk
 from pyflayer.world.block import BlockState
 from pyflayer.world.chunk import ChunkColumn
 
@@ -44,7 +45,7 @@ class V1_12Adapter(VersionAdapter):
     ) -> ChunkColumn:
         pos = ChunkPos(int(fields.get("x", 0)), int(fields.get("z", 0)))
         ground_up = bool(fields.get("groundUp", True))
-        data = decode_legacy_chunk(
+        data = decode_combat_chunk(
             bytes(fields.get("chunkData", b"")),
             int(fields.get("bitMap", 0)),
             sky_light=(dimension in (None, 0, "minecraft:overworld")),

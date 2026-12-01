@@ -9,8 +9,10 @@ import pytest
 from pyflayer._internal.clock import FakeClock
 from pyflayer.bot import Bot
 from pyflayer.bot.movement import MovementTracker
+from pyflayer.data import McData
 from pyflayer.events import PhysicsTickEvent
 from pyflayer.models import ChunkPos, Vec3
+from pyflayer.protocol.registry import PacketRegistry
 from pyflayer.testing import FakeServer
 from pyflayer.world import ChunkColumn
 
@@ -85,6 +87,26 @@ def test_twenty_tick_reminder_sends_position() -> None:
     assert all(packet is None for packet in packets[:19])
     assert packets[19] is not None
     assert packets[19].name == "position"
+
+
+def test_26_1_movement_uses_flags_field() -> None:
+    tracker = MovementTracker()
+    tracker.reset(Vec3(0.0, 64.0, 0.0), 0.0, 0.0, True)
+
+    packet = tracker.observe(
+        Vec3(0.1, 64.0, 0.0), 0.0, 0.0, True, movement_flags=True
+    )
+
+    assert packet is not None
+    assert packet.name == "position"
+    assert packet.fields["flags"] == {
+        "onGround": True,
+        "hasHorizontalCollision": False,
+    }
+    registry = PacketRegistry(McData.load("26.1"))
+    encoded = registry.encode("play", "toServer", packet.name, packet.fields)
+    decoded = registry.decode("play", "toServer", encoded)
+    assert decoded.fields["flags"]["onGround"] is True
 
 
 def test_confirm_18_echoes_position_and_resets_baseline() -> None:

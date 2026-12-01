@@ -102,8 +102,14 @@ class MovementTracker:
         yaw: float,
         pitch: float,
         on_ground: bool,
+        *,
+        movement_flags: bool = False,
     ) -> MovementPacket | None:
-        """Return the packet for this tick, or ``None`` when the client should stay silent."""
+        """Return the packet for this tick, or ``None`` when the client should stay silent.
+
+        ``movement_flags=True`` uses the 26.1 ``MovementFlags`` field instead of the older
+        ``onGround`` boolean.
+        """
         self.ticks_since_send += 1
         moved = (position - self.last_position).length_squared() > self.threshold_sq
         rotated = (
@@ -116,23 +122,24 @@ class MovementTracker:
         if not (moved or rotated or ground_changed or reminder):
             return None
 
+        ground = _ground_fields(on_ground, movement_flags)
         if moved or reminder:
             name = "position_look" if rotated else "position"
             fields: dict[str, object] = {
                 "x": position.x,
                 "y": position.y,
                 "z": position.z,
-                "onGround": on_ground,
+                **ground,
             }
             if rotated:
                 fields["yaw"] = yaw
                 fields["pitch"] = pitch
         elif rotated:
             name = "look"
-            fields = {"yaw": yaw, "pitch": pitch, "onGround": on_ground}
+            fields = {"yaw": yaw, "pitch": pitch, **ground}
         else:
             name = "flying"
-            fields = {"onGround": on_ground}
+            fields = dict(ground)
 
         self.last_position = position
         self.last_yaw = yaw
@@ -140,3 +147,14 @@ class MovementTracker:
         self.last_on_ground = on_ground
         self.ticks_since_send = 0
         return MovementPacket(name, fields)
+
+
+def _ground_fields(on_ground: bool, movement_flags: bool) -> dict[str, object]:
+    if movement_flags:
+        return {
+            "flags": {
+                "onGround": bool(on_ground),
+                "hasHorizontalCollision": False,
+            }
+        }
+    return {"onGround": on_ground}

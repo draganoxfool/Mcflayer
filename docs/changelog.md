@@ -12,6 +12,14 @@ description: Release history for mcflayer, newest first, with the verified refer
 This changelog is summarized from the repository history. The verified reference target throughout is
 **Minecraft 1.8.9 / protocol 47**; newer vendored data does not imply verified support.
 
+## Unreleased
+
+- Fixed 1.12.2 chunk decoding to read the bits-per-block palette and packed-long section layout
+  instead of the 1.8 flat array.
+- Fixed 26.1 Join Game to read `worldState` and its game mode, and send `MovementFlags` on
+  movement packets. These fixes are in the repository; they are not part of the published 2.0.0
+  artifacts.
+
 ## 2.0.0
 
 - Added the version registry, data-driven feature flags and family adapters. `Bot` accepts

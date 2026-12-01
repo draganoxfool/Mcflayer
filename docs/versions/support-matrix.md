@@ -6,9 +6,9 @@ The matrix is the release contract. A version is only listed at a tier when the 
 | Version | Protocol | Tier | Wired adapter | Evidence |
 |---|---:|---:|---|---|
 | 1.8.9 | 47 | 1 | `legacy` | Full Bot suite, golden codecs, live vanilla probes |
-| 1.12.2 | 340 | 2 | `combat` | Data loaded, legacy chunk/entity/block-change tests, login and settings round trips |
+| 1.12.2 | 340 | 2 | `combat` | Data loaded, palette-section chunks, entity/block-change tests, login and settings round trips |
 | 1.20.4 | 765 | 2 | `configuration` | Data loaded, configuration login, paletted chunks, global states, login/settings/chat round trips |
-| 26.1 | 775 | 2 | `26` | Same as 1.20.4 plus fluid-count section headers and 26.1 settings/chat layouts |
+| 26.1 | 775 | 2 | `26` | Same as 1.20.4 plus fluid-count sections, world-state join and movement flags |
 
 - **Tier 1** means the full Bot API and a real-server test.
 - **Tier 2** means the protocol family is wired and the login/configuration exchange plus

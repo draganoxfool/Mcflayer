@@ -7,13 +7,16 @@ import uuid
 
 import pytest
 
+from pyflayer.bot import Bot
 from pyflayer.data import McData
 from pyflayer.models.enums import ConnectionState
 from pyflayer.models.vec3 import BlockPos, ChunkPos
 from pyflayer.protocol.auth.offline import offline_uuid
 from pyflayer.protocol.client import ProtocolClient
 from pyflayer.protocol.connection import Connection
+from pyflayer.protocol.protodef import Packet
 from pyflayer.protocol.registry import PacketRegistry
+from pyflayer.protocol.varint import encode_varint
 from pyflayer.versions import V1_12Adapter, V1_20_4Adapter, V26_1Adapter, adapter_for
 from pyflayer.world import ChunkColumn
 
@@ -44,15 +47,44 @@ def test_empty_modern_chunk_has_full_world_height(version: str) -> None:
     assert column.block_state_id(0, column.min_y, 0) == 0
 
 
-def test_1_12_chunk_uses_legacy_sections() -> None:
+def _pack_combat(states: list[int], bits: int) -> bytes:
+    words = [0] * ((4096 * bits + 63) // 64)
+    mask = (1 << bits) - 1
+    for index, value in enumerate(states):
+        bit_index = index * bits
+        word, shift = divmod(bit_index, 64)
+        words[word] |= (value & mask) << shift
+        if shift + bits > 64:
+            words[word + 1] |= (value & mask) >> (64 - shift)
+    return b"".join(word.to_bytes(8, "little") for word in words)
+
+
+def _combat_section(palette: tuple[int, ...], bits: int, states: list[int]) -> bytes:
+    packed = _pack_combat(states, bits)
+    return (
+        bytes((bits,))
+        + encode_varint(len(palette))
+        + b"".join(encode_varint(value) for value in palette)
+        + encode_varint(len(packed) // 8)
+        + packed
+        + bytes(2048)
+        + bytes(2048)
+    )
+
+
+def test_1_12_chunk_decodes_paletted_sections() -> None:
     mc = McData.load("1.12.2")
     adapter = adapter_for(mc)
-    payload = bytes(4096 * 2 + 2048 + 2048 + 256)
+    states = [0] * 4096
+    states[0] = 1
+    payload = _combat_section((0, 16), 4, states) + bytes(256)
     column = adapter.decode_chunk(
         {"x": 0, "z": 0, "groundUp": True, "bitMap": 1, "chunkData": payload}
     )
     assert column.section_count == 1
-    assert column.block_state_id(0, 0, 0) == 0
+    assert column.non_air == 1
+    assert column.block_state_id(0, 0, 0) == 16
+    assert column.block_state_id(1, 0, 0) == 0
 
 
 @pytest.mark.parametrize("version", ["1.12.2", "1.20.4", "26.1"])
@@ -81,6 +113,29 @@ def test_global_block_state_mapping() -> None:
     state = adapter.block_state(block.default_state_id)
     assert state.name == "stone"
     assert state.block_id == block.id
+
+
+def test_26_1_join_reads_world_state() -> None:
+    bot = Bot("Steve", version="26.1")
+    packet = Packet(
+        name="login",
+        fields={
+            "entityId": 12,
+            "worldState": {
+                "dimension": 1,
+                "name": "minecraft:overworld",
+                "gamemode": "adventure",
+            },
+        },
+        state="play",
+        direction="toClient",
+        raw_len=0,
+    )
+    asyncio.run(bot._on_join(packet))
+    assert bot.dimension == 1
+    assert bot.game_mode == 2
+    assert bot._join_event is not None
+    assert bot._join_event.dimension == 1
 
 
 def test_modern_chunk_world_coordinates() -> None:

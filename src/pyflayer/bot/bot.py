@@ -732,7 +732,13 @@ class Bot:
         self.pitch = state.pitch
 
         await self._sync_action_state(state)
-        packet = self.movement.observe(state.position, state.yaw, state.pitch, state.on_ground)
+        packet = self.movement.observe(
+            state.position,
+            state.yaw,
+            state.pitch,
+            state.on_ground,
+            movement_flags=self.world.mc.features.protocol >= 775,
+        )
         if packet is not None:
             await self._send_movement(packet)
         self.events.dispatch(
@@ -821,8 +827,14 @@ class Bot:
 
     async def _on_join(self, packet: Packet) -> None:
         self.entity_id = int(packet.fields.get("entityId", 0))
-        self.game_mode = int(packet.fields.get("gameMode", 0))
+        world_state = packet.fields.get("worldState")
+        game_mode = packet.fields.get("gameMode")
+        if game_mode is None and isinstance(world_state, dict):
+            game_mode = world_state.get("gamemode")
+        self.game_mode = _game_mode_id(game_mode)
         dimension = packet.fields.get("dimension")
+        if dimension is None and isinstance(world_state, dict):
+            dimension = world_state.get("dimension", world_state.get("name"))
         if dimension is None:
             dimension = packet.fields.get("worldName", 0)
         self.dimension = dimension if isinstance(dimension, str) else int(dimension)
@@ -1350,6 +1362,15 @@ class Bot:
 
     def __repr__(self) -> str:
         return f"Bot(username={self.username!r}, host={self.host!r}, connected={self.connected})"
+
+
+def _game_mode_id(value: object) -> int:
+    """Normalize the top-level or SpawnInfo game-mode representation to an id."""
+    if isinstance(value, str):
+        return {"survival": 0, "creative": 1, "adventure": 2, "spectator": 3}.get(
+            value.lower(), 0
+        )
+    return int(value) if isinstance(value, (bool, int, float)) else 0
 
 
 def _optional_int(value: object) -> int | None:
