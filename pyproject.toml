@@ -63,6 +63,8 @@ addopts = "-q"
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
+# Generated protocol modules are verified by tests/test_schema_parity.py, not by style rules.
+extend-exclude = ["src/pyflayer/protocol/generated"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC"]
@@ -73,6 +75,8 @@ strict = true
 packages = ["pyflayer"]
 mypy_path = "src"
 plugins = []
+# The generated modules are dynamically typed by construction; parity tests are their gate.
+exclude = "^src/pyflayer/protocol/generated/"
 
 [tool.pyright]
 pythonVersion = "3.11"

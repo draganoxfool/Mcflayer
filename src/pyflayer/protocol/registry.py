@@ -10,6 +10,12 @@ from __future__ import annotations
 from pyflayer.data.loader import McData
 from pyflayer.errors import MissingRegistryEntry, UnsupportedType
 from pyflayer.protocol.protodef import Codec, Packet, PacketCodec, ProtocolCompiler
+from pyflayer.protocol.schema.backends import (
+    BACKENDS,
+    CodecSet,
+    generated_codec,
+    interpreted_codec,
+)
 
 __all__ = ["PacketRegistry"]
 
@@ -17,25 +23,34 @@ __all__ = ["PacketRegistry"]
 class PacketRegistry:
     """Registry of packet codecs for one data snapshot."""
 
-    __slots__ = ("_codecs", "_native", "compiler", "mc")
+    __slots__ = ("_codecs", "_native", "backend", "compiler", "mc")
 
     def __init__(
         self,
         mc: McData,
         *,
         native_packets: dict[tuple[str, str, str], Codec] | None = None,
+        backend: str = "compiled",
     ) -> None:
+        if backend not in BACKENDS:
+            raise ValueError(f"unknown protocol backend {backend!r}; choose from {BACKENDS}")
         self.mc = mc
+        self.backend = backend
         self._native = dict(native_packets or {})
         self.compiler = ProtocolCompiler(mc.protocol, mc.features, native_packets=self._native)
-        self._codecs: dict[tuple[str, str], PacketCodec] = {}
+        self._codecs: dict[tuple[str, str], CodecSet] = {}
 
-    def codec(self, state: str, direction: str) -> PacketCodec:
+    def codec(self, state: str, direction: str) -> CodecSet:
         """Return (and lazily build) the codec for a state/direction."""
         key = (state, direction)
         codec = self._codecs.get(key)
         if codec is None:
-            codec = PacketCodec.build(self.mc, self.compiler, state, direction)
+            if self.backend == "generated":
+                codec = generated_codec(self.mc.version.key, state, direction)
+            elif self.backend == "interpreted":
+                codec = interpreted_codec(self.mc.protocol, self.mc.features, state, direction)
+            else:
+                codec = PacketCodec.build(self.mc, self.compiler, state, direction)
             if not codec.ids:
                 raise MissingRegistryEntry(
                     f"no packet ids for {state}/{direction}",
