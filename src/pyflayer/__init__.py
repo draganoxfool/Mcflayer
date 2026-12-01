@@ -59,7 +59,7 @@ from pyflayer.world import (
     WorldSnapshot,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 PROTOCOL_VERSION = 47
 REFERENCE_VERSION = "1.8.9"
 

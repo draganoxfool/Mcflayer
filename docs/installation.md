@@ -80,7 +80,7 @@ python -c "import pyflayer; print(pyflayer.__version__, pyflayer.PROTOCOL_VERSIO
 Expected output resembles:
 
 ```text
-2.0.0 47
+2.0.1 47
 ```
 
 You can also inspect the bundled data without a network connection:
