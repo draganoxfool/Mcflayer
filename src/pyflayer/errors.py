@@ -44,6 +44,7 @@ __all__ = [
     "PyFlayerError",
     "StateError",
     "UnknownPacket",
+    "UnsupportedFeatureError",
     "UnsupportedType",
     "UnsupportedVersion",
     "WorldError",
@@ -117,6 +118,32 @@ class StateError(ProtocolError):
 
 class UnsupportedVersion(ProtocolError):
     """No data is available for the requested Minecraft version."""
+
+
+class UnsupportedFeatureError(PyFlayerError):
+    """A feature is not implemented for the connected version.
+
+    Library code must raise this instead of silently doing nothing when a version cannot support an
+    operation. The fields name the feature and version so callers can log or branch without parsing
+    the message.
+    """
+
+    def __init__(
+        self,
+        feature: str,
+        version: object,
+        *,
+        tier: int | None = None,
+        reason: str | None = None,
+        **fields: Any,
+    ) -> None:
+        message = f"feature {feature!r} is not supported by version {version!s}"
+        if reason:
+            message = f"{message}: {reason}"
+        super().__init__(message, feature=feature, version=version, tier=tier, **fields)
+        self.feature: Final = feature
+        self.version: Final = version
+        self.tier: Final = tier
 
 
 class UnsupportedType(ProtocolError):

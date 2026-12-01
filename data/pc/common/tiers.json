@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "tiers": {
+    "1": "supported: full Bot API tested against a real server in CI",
+    "2": "protocol-compatible: codecs golden-tested, login and basic play verified; missing features raise UnsupportedFeatureError",
+    "3": "data only: data present, codecs generate, not verified live; experimental"
+  },
+  "versions": {
+    "1.8.9": {
+      "tier": 1,
+      "evidence": [
+        "tests/test_bot.py, tests/test_bot_world.py and tests/test_protodef.py exercise login, chat, world, inventory, physics and pathfinding",
+        "live vanilla 1.8.9 probes recorded in bugs.md"
+      ]
+    },
+    "1.20.4": {
+      "tier": 3,
+      "evidence": [
+        "McData.load('1.20.4') succeeds",
+        "every packet in every state/direction compiles with ProtocolCompiler",
+        "not verified against a server: no configuration adapter yet"
+      ]
+    },
+    "26.1": {
+      "tier": 3,
+      "evidence": [
+        "McData.load('26.1') succeeds",
+        "every packet in every state/direction compiles with ProtocolCompiler",
+        "not verified against a server: no configuration adapter yet"
+      ]
+    }
+  }
+}

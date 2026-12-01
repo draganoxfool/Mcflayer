@@ -20,7 +20,6 @@ Examples:
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
@@ -29,6 +28,7 @@ from typing import Any
 import msgspec
 
 from pyflayer.data.features import Features
+from pyflayer.data.paths import default_data_dir
 from pyflayer.data.registries import (
     BiomeRegistry,
     BlockRegistry,
@@ -48,33 +48,11 @@ from pyflayer.data.schema import (
     VersionJson,
 )
 from pyflayer.data.shapes import ShapeTable
-from pyflayer.data.versions import VersionInfo, normalize, version_key
+from pyflayer.data.versions import Version, normalize, version_key
 from pyflayer.errors import DataError, UnsupportedVersion
 from pyflayer.models import AABB
 
 __all__ = ["McData", "ProtocolSchema", "default_data_dir"]
-
-
-def default_data_dir() -> Path:
-    """Return the first existing data directory, preferring ``PYFLAYER_DATA_DIR``."""
-    env = os.environ.get("PYFLAYER_DATA_DIR")
-    if env:
-        path = Path(env).expanduser()
-        if not path.exists():
-            raise DataError("PYFLAYER_DATA_DIR does not exist", path=str(path))
-        return path
-    packaged = Path(__file__).resolve().parents[1] / "_data"
-    if packaged.exists():
-        return packaged
-    repo = Path(__file__).resolve().parents[3] / "data"
-    if repo.exists():
-        return repo
-    cwd = Path.cwd() / "data"
-    if cwd.exists():
-        return cwd
-    raise DataError(
-        "cannot find minecraft-data; set PYFLAYER_DATA_DIR to a minecraft-data/data checkout"
-    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,7 +103,7 @@ class ProtocolSchema:
 class McData:
     """Immutable, versioned data snapshot consumed by the rest of the library."""
 
-    version: VersionInfo
+    version: Version
     features: Features
     blocks: BlockRegistry
     items: ItemRegistry
@@ -193,8 +171,8 @@ def _load(data_dir: Path, key: str) -> McData:
 
     version_raw = _read_json(file_dir("version") / "version.json")
     version_json = msgspec.convert(version_raw, type=VersionJson)
-    info = VersionInfo(
-        key=key,
+    info = Version.for_data_key(
+        key,
         minecraft_version=version_json.minecraftVersion,
         protocol=version_json.version,
         major_version=version_json.majorVersion,

@@ -9,6 +9,7 @@ layers =
     pyflayer.bot
     pyflayer.actions
     pyflayer.pathfinder
+    pyflayer.versions
     pyflayer.physics
     pyflayer.world
     pyflayer.protocol

@@ -75,10 +75,14 @@ class FakeServer:
         kick_reason: str = '{"text":"test kick"}',
         reject_login: str | None = None,
         join_delay: float = 0.0,
+        status_version: str | None = None,
+        status_protocol: int | None = None,
         host: str = "127.0.0.1",
         port: int = 0,
     ) -> None:
         self.version = version
+        self.status_version = status_version or version
+        self.status_protocol = status_protocol
         self.compression = compression
         self.encryption = encryption
         self.kick_after_join = kick_after_join
@@ -147,6 +151,31 @@ class FakeServer:
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
 
+    async def _serve_status(self, conn: Connection) -> None:
+        """Minimal server-list ping used by ``Bot(version="auto")`` tests."""
+        await conn.read_payload()  # status request (empty body)
+        response = json.dumps(
+            {
+                "version": {
+                    "name": self.status_version,
+                    "protocol": (
+                        self.status_protocol
+                        if self.status_protocol is not None
+                        else self.mc.version.protocol
+                    ),
+                },
+                "players": {"max": 20, "online": 0},
+                "description": {"text": "fake server"},
+            }
+        )
+        await conn.write_payload(
+            self.encode("status", "toClient", "server_info", {"response": response})
+        )
+        ping = self.decode("status", "toServer", await conn.read_payload())
+        await conn.write_payload(
+            self.encode("status", "toClient", "ping", {"time": int(ping.fields.get("time", 0))})
+        )
+
     def announce(self, text: str) -> None:
         """Send a server chat line (test hook)."""
         self.send_play("chat", {"message": json.dumps({"text": text}), "position": 1})
@@ -166,7 +195,11 @@ class FakeServer:
 
     async def _serve(self, conn: Connection) -> None:
         handshake = self.decode("handshaking", "toServer", await conn.read_payload())
-        if int(handshake.fields.get("nextState", 0)) != 2:
+        next_state = int(handshake.fields.get("nextState", 0))
+        if next_state == 1:
+            await self._serve_status(conn)
+            return
+        if next_state != 2:
             return
         login = self.decode("login", "toServer", await conn.read_payload())
         username = str(login.fields.get("username", "Bot"))

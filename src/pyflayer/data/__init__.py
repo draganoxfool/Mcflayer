@@ -21,7 +21,10 @@ from pyflayer.data.registries import (
 )
 from pyflayer.data.shapes import ShapeTable
 from pyflayer.data.versions import (
+    Version,
     VersionInfo,
+    available_versions,
+    family_for_protocol,
     protocol_for,
     version_for_protocol,
     version_key,
@@ -45,8 +48,11 @@ __all__ = [
     "ProtocolSchema",
     "Registry",
     "ShapeTable",
+    "Version",
     "VersionInfo",
+    "available_versions",
     "default_data_dir",
+    "family_for_protocol",
     "protocol_for",
     "version_for_protocol",
     "version_key",

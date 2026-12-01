@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "source": "Derived from PrismarineJS/minecraft-data protocol layouts at commit 00cce56d0312a2d2d667a1a276e0a445fadc382c. Protocol boundaries were verified by diffing protocol.json across representative versions (see docs/versions/research.md).",
+  "protocol_features": {
+    "compression_supported": {
+      "since": 47,
+      "description": "Set Compression exists in the login state"
+    },
+    "teleport_confirm": {
+      "since": 107,
+      "description": "Server teleports carry an id and the client answers with teleport_confirm"
+    },
+    "slot_item_id_varint": {
+      "since": 393,
+      "description": "Slot item ids are VarInts; 1.12 and older use an i16"
+    },
+    "block_state_ids": {
+      "since": 393,
+      "description": "Blocks use global block-state ids instead of id plus metadata"
+    },
+    "position_packed_xzy": {
+      "since": 477,
+      "description": "Position is packed x<<38 | z<<12 | y instead of x<<38 | y<<26 | z"
+    },
+    "palette_non_spanning": {
+      "since": 735,
+      "description": "Paletted chunk containers use the non-spanning packing"
+    },
+    "world_height_384": {
+      "since": 755,
+      "description": "The default overworld is 384 blocks tall"
+    },
+    "modern_chat": {
+      "since": 759,
+      "description": "Chat uses player_chat/system_chat and the signed-chat packet family"
+    },
+    "configuration_state": {
+      "since": 764,
+      "description": "Login is followed by a configuration state before play"
+    },
+    "chunk_batches": {
+      "since": 764,
+      "description": "Chunk batch start/finished packets exist"
+    },
+    "login_start_uuid": {
+      "since": 764,
+      "description": "Login Start carries the player UUID"
+    },
+    "network_nbt_nameless": {
+      "since": 764,
+      "description": "Network NBT has no root name"
+    },
+    "item_components": {
+      "since": 766,
+      "description": "Item stacks use structured data components"
+    },
+    "tick_end": {
+      "since": 768,
+      "description": "The client ends its movement tick with tick_end"
+    },
+    "chunk_data_no_length_prefix": {
+      "since": 770,
+      "description": "Chunk data paletted containers omit the data-array length prefix"
+    },
+    "chunk_fluid_count": {
+      "since": 775,
+      "description": "Chunk sections carry a fluid count before the block count"
+    }
+  },
+  "protocol_values": {
+    "world_min_y": {
+      "default": 0,
+      "transitions": [
+        {"since": 755, "value": -64}
+      ]
+    },
+    "world_height": {
+      "default": 256,
+      "transitions": [
+        {"since": 755, "value": 384}
+      ]
+    }
+  }
+}

@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 from pyflayer import errors
 from pyflayer.bot import Bot
-from pyflayer.data import Features, McData, VersionInfo
+from pyflayer.data import Features, McData, Version, VersionInfo
 from pyflayer.errors import PyFlayerError
 from pyflayer.events import ChatEvent, EventBus, JoinEvent, SpawnEvent
 from pyflayer.models import (
@@ -105,6 +105,7 @@ __all__ = [
     "StateMachine",
     "TickDriver",
     "Vec3",
+    "Version",
     "VersionInfo",
     "World",
     "WorldSnapshot",

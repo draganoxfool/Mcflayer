@@ -69,8 +69,8 @@ from pyflayer.models.vec3 import BlockPos, ChunkPos, Vec3
 from pyflayer.physics import ControlState, PhysicsEngine, PlayerState, TickDriver
 from pyflayer.protocol.auth.base import AuthProvider
 from pyflayer.protocol.client import ProtocolClient
-from pyflayer.protocol.native.chunk_data import decode_legacy_chunk
 from pyflayer.protocol.protodef import Packet
+from pyflayer.versions import VersionAdapter, adapter_for, resolve_server_status
 from pyflayer.world import ChunkColumn, EntityTracker, World
 
 __all__ = ["Bot", "BotState", "PlayerInfo"]
@@ -128,6 +128,7 @@ class Bot:
     """
 
     __slots__ = (
+        "_auto_version",
         "_backoff",
         "_chat",
         "_closed",
@@ -141,6 +142,7 @@ class Bot:
         "_teleport_id",
         "_teleport_pending",
         "actions",
+        "adapter",
         "attributes",
         "auth",
         "auto_respawn",
@@ -180,6 +182,7 @@ class Bot:
         "username",
         "uuid",
         "version",
+        "version_info",
         "world",
         "yaw",
     )
@@ -190,7 +193,7 @@ class Bot:
         *,
         host: str = "",
         port: int = 25565,
-        version: str = "1.8.9",
+        version: str | int = "1.8.9",
         auth: AuthProvider | None = None,
         clock: Clock | None = None,
         use_srv: bool = True,
@@ -204,7 +207,8 @@ class Bot:
         self.username = username or ""
         self.host = host
         self.port = port
-        self.version = version
+        self._auto_version = version == "auto"
+        self.version = version if isinstance(version, str) else str(version)
         self.auth = auth
         self.clock = clock or MonotonicClock()
         self.use_srv = use_srv
@@ -229,7 +233,14 @@ class Bot:
         self.joined = False
         self.spawned = False
         self.players: dict[str, PlayerInfo] = {}
-        mc = McData.load(version)
+        # ``auto`` is resolved by a status ping in ``connect``. Until then keep a 1.8 placeholder so
+        # the object graph is always complete; it is replaced before any packet is read.
+        initial = "1.8.9" if self._auto_version else version
+        mc = McData.load(initial)
+        self.version_info = mc.version
+        if not self._auto_version:
+            self.version = mc.version.display_name
+        self.adapter: VersionAdapter = adapter_for(mc)
         self.world = world if world is not None else World(mc)
         self.entities = EntityTracker(mc)
         self.inventory = Inventory()
@@ -264,6 +275,38 @@ class Bot:
     def connected(self) -> bool:
         """True when the protocol client is connected."""
         return self.client is not None and self.client.connected
+
+    def supports(self, feature: str) -> bool:
+        """Whether the connected version supports a named feature.
+
+        Feature names come from ``data/pc/common/features.json`` and the physics feature table. A
+        version-gated public method must raise
+        :class:`~pyflayer.errors.UnsupportedFeatureError` when this returns ``False``.
+        """
+        return self.adapter.supports(feature)
+
+    async def _resolve_auto_version(self) -> None:
+        """Resolve ``version=\"auto\"`` with a status ping and fail loudly if unsupported."""
+        from pyflayer.protocol.status import ping
+
+        status = await ping(
+            self.host,
+            self.port,
+            protocol=47,
+            use_srv=self.use_srv,
+            clock=self.clock,
+        )
+        version = resolve_server_status(status)
+        mc = McData.load(version.key)
+        self.version = version.display_name
+        self.version_info = mc.version
+        self.adapter = adapter_for(mc)
+        self._auto_version = False
+        log.info(
+            "auto-detected Minecraft %s (protocol %s) from status ping",
+            self.version,
+            version.protocol,
+        )
 
     @property
     def closed(self) -> bool:
@@ -306,6 +349,8 @@ class Bot:
             self.port = port
         if not self.host:
             raise ValueError("host is required")
+        if self._auto_version:
+            await self._resolve_auto_version()
         self._closed = False
         self._join_event = None
         self.joined = False
@@ -338,6 +383,8 @@ class Bot:
             if self.world.mc is not client.mc:
                 self.world = World(client.mc)
                 self.entities = EntityTracker(client.mc)
+                self.adapter = adapter_for(client.mc)
+                self.version_info = client.mc.version
             self.username = session.username
             self.uuid = session.uuid
             self.events.dispatch(
@@ -985,43 +1032,16 @@ class Bot:
     # ------------------------------------------------------------------ world
     async def _on_chunk(self, packet: Packet) -> None:
         pos = ChunkPos(int(packet.fields.get("x", 0)), int(packet.fields.get("z", 0)))
-        ground_up = bool(packet.fields.get("groundUp", True))
-        data = decode_legacy_chunk(
-            bytes(packet.fields.get("chunkData", b"")),  # type: ignore[arg-type]
-            int(packet.fields.get("bitMap", 0)),
-            # 1.8 sends sky light whenever the dimension has a sky, not only on ground-up chunks.
-            sky_light=(self.dimension or 0) == 0,
-            include_biomes=ground_up,
+        column = self.adapter.decode_chunk(
+            packet.fields,
+            dimension=self.dimension,
+            existing=self.world.chunks.get(pos),
         )
-        existing = self.world.chunks.get(pos)
-        if ground_up or existing is None:
-            column = ChunkColumn.from_legacy(pos, data)
-        else:
-            column = existing.with_legacy_update(data)
         self.world.apply_chunk(column)
         self._emit_chunk(column)
 
     async def _on_chunk_bulk(self, packet: Packet) -> None:
-        sky_light = bool(packet.fields.get("skyLightSent", True))
-        raw = memoryview(bytes(packet.fields.get("data", b"")))  # type: ignore[arg-type]
-        offset = 0
-        entries = packet.fields.get("meta", [])
-        if not isinstance(entries, list):
-            return
-        for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            bit_map = int(entry.get("bitMap", 0))
-            size = bit_map.bit_count() * (4096 * 2 + 2048 + (2048 if sky_light else 0)) + 256
-            data = decode_legacy_chunk(
-                raw[offset : offset + size],
-                bit_map,
-                sky_light=sky_light,
-                include_biomes=True,
-            )
-            offset += size
-            pos = ChunkPos(int(entry.get("x", 0)), int(entry.get("z", 0)))
-            column = ChunkColumn.from_legacy(pos, data)
+        for column in self.adapter.decode_bulk_chunks(packet.fields, dimension=self.dimension):
             self.world.apply_chunk(column)
             self._emit_chunk(column)
 
@@ -1030,12 +1050,12 @@ class Bot:
 
     async def _on_block_change(self, packet: Packet) -> None:
         location = packet.fields.get("location")
-        if not isinstance(location, dict):
+        state_id = self.adapter.block_state_id(packet.fields)
+        if not isinstance(location, dict) or state_id is None:
             return
         pos = BlockPos(
             int(location.get("x", 0)), int(location.get("y", 0)), int(location.get("z", 0))
         )
-        state_id = int(packet.fields.get("type", 0))
         old = self.world.block_state_id_or(pos, 0)
         if self.world.set_block_state(pos, state_id):
             self.events.dispatch(BlockUpdateEvent(pos, state_id, old))
@@ -1061,24 +1081,12 @@ class Bot:
         column.block_entities[pos] = nbt
 
     async def _on_multi_block_change(self, packet: Packet) -> None:
-        chunk = ChunkPos(int(packet.fields.get("chunkX", 0)), int(packet.fields.get("chunkZ", 0)))
-        records = packet.fields.get("records", [])
-        if not isinstance(records, list):
+        changes = self.adapter.multi_block_changes(packet.fields)
+        if not changes:
             return
-        changes: list[tuple[int, int, int, int]] = []
-        for record in records:
-            if not isinstance(record, dict):
-                continue
-            horizontal = int(record.get("horizontalPos", 0))
-            changes.append(
-                (
-                    horizontal >> 4,
-                    int(record.get("y", 0)),
-                    horizontal & 15,
-                    int(record.get("blockId", 0)),
-                )
-            )
-        for pos, old, new in self.world.apply_multi_block_change(chunk, changes):
+        chunk = changes[0].chunk
+        records = [(change.x, change.y, change.z, change.state_id) for change in changes]
+        for pos, old, new in self.world.apply_multi_block_change(chunk, records):
             self.events.dispatch(BlockUpdateEvent(pos, new, old))
 
     def find_blocks(
@@ -1094,13 +1102,13 @@ class Bot:
         entity_id = int(packet.fields.get("entityId", 0))
         type_id = int(packet.fields.get("type", 0)) & 0xFF
         velocity = packet.fields.get("velocity")
-        velocity_vector = _velocity(velocity)
+        velocity_vector = self.adapter.velocity(velocity)
         entity = self.entities.spawn(
             entity_id,
             type_id=type_id,
-            position=_fixed_position(packet.fields),
-            yaw=_rotation(packet.fields.get("yaw")),
-            pitch=_rotation(packet.fields.get("pitch")),
+            position=self.adapter.fixed_position(packet.fields),
+            yaw=self.adapter.rotation(packet.fields.get("yaw")),
+            pitch=self.adapter.rotation(packet.fields.get("pitch")),
             velocity=velocity_vector,
         )
         self.events.dispatch(EntitySpawnEvent(entity))
@@ -1110,12 +1118,12 @@ class Bot:
         entity = self.entities.spawn(
             entity_id,
             type_id=int(packet.fields.get("type", 0)),
-            position=_fixed_position(packet.fields),
-            yaw=_rotation(packet.fields.get("yaw")),
-            pitch=_rotation(packet.fields.get("pitch")),
-            head_yaw=_rotation(packet.fields.get("headPitch")),
-            velocity=_velocity(packet.fields.get("velocity")),
-            metadata=_metadata(packet.fields.get("metadata")),
+            position=self.adapter.fixed_position(packet.fields),
+            yaw=self.adapter.rotation(packet.fields.get("yaw")),
+            pitch=self.adapter.rotation(packet.fields.get("pitch")),
+            head_yaw=self.adapter.rotation(packet.fields.get("headPitch")),
+            velocity=self.adapter.velocity(packet.fields.get("velocity")),
+            metadata=self.adapter.metadata(packet.fields.get("metadata")),
         )
         self.events.dispatch(EntitySpawnEvent(entity))
 
@@ -1127,10 +1135,10 @@ class Bot:
             type_id=54,
             type_name="player",
             uuid=uuid_text,
-            position=_fixed_position(packet.fields),
-            yaw=_rotation(packet.fields.get("yaw")),
-            pitch=_rotation(packet.fields.get("pitch")),
-            metadata=_metadata(packet.fields.get("metadata")),
+            position=self.adapter.fixed_position(packet.fields),
+            yaw=self.adapter.rotation(packet.fields.get("yaw")),
+            pitch=self.adapter.rotation(packet.fields.get("pitch")),
+            metadata=self.adapter.metadata(packet.fields.get("metadata")),
         )
         if uuid_text:
             info = self.players.get(uuid_text)
@@ -1175,7 +1183,7 @@ class Bot:
     async def _on_entity_teleport(self, packet: Packet) -> None:
         entity = self.entities.teleport(
             int(packet.fields.get("entityId", 0)),
-            _fixed_position(packet.fields),
+            self.adapter.fixed_position(packet.fields),
             yaw=int(packet.fields.get("yaw", 0)),
             pitch=int(packet.fields.get("pitch", 0)),
             on_ground=bool(packet.fields.get("onGround", False)),
@@ -1190,7 +1198,7 @@ class Bot:
                 self.events.dispatch(EntityGoneEvent(entity))
 
     async def _on_entity_metadata(self, packet: Packet) -> None:
-        metadata = _metadata(packet.fields.get("metadata"))
+        metadata = self.adapter.metadata(packet.fields.get("metadata"))
         entity = self.entities.set_metadata(int(packet.fields.get("entityId", 0)), metadata)
         if entity is not None:
             self.events.dispatch(EntityMetadataEvent(entity.entity_id, dict(entity.metadata)))
@@ -1305,10 +1313,12 @@ def _optional_int(value: object) -> int | None:
     """Coerce a decoded numeric field, tolerating mappers that already produced an int."""
     if value is None:
         return None
-    try:
-        return int(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return None
+    if isinstance(value, (bool, int, float, str, bytes, bytearray)):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+    return None
 
 
 def _display_text(value: object) -> str | None:
@@ -1323,37 +1333,6 @@ def _display_text(value: object) -> str | None:
     if isinstance(value, (dict, list)):
         return ChatComponent.parse(value).plain_text() or None
     return str(value) or None
-
-
-def _fixed_position(fields: dict[str, Any]) -> Vec3:
-    """1.8 fixed-point entity position (1/32 block)."""
-    return Vec3(
-        int(fields.get("x", 0)) / 32.0,
-        int(fields.get("y", 0)) / 32.0,
-        int(fields.get("z", 0)) / 32.0,
-    )
-
-
-def _rotation(value: object) -> float:
-    """1.8 rotation byte (1/256 turn) to degrees."""
-    return int(value or 0) * 360.0 / 256.0
-
-
-def _velocity(value: object) -> Vec3:
-    """1.8 velocity (1/8000 block per tick) to blocks per tick."""
-    if not isinstance(value, dict):
-        return Vec3(0.0, 0.0, 0.0)
-    return Vec3(
-        int(value.get("x", 0)) / 8000.0,
-        int(value.get("y", 0)) / 8000.0,
-        int(value.get("z", 0)) / 8000.0,
-    )
-
-
-def _metadata(value: object) -> dict[int, Any]:
-    if not isinstance(value, dict):
-        return {}
-    return {int(key): item for key, item in value.items()}
 
 
 _HANDLERS: dict[str, Callable[[Bot, Packet], Awaitable[None]]] = {
