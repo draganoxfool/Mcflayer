@@ -49,7 +49,8 @@ bus.dispatch(ChatEvent(message=msg))
 
 event = await bus.wait_for(ChatEvent, check=lambda e: e.message.sender == "Steve", timeout=5)
 async with bus.expect(RespawnEvent, timeout=5) as expected:
-  await perform_respawn()
+    await perform_respawn()
+    event = await expected
 event = await expected
 async with bus.stream(ChatEvent, maxsize=256) as events:
     async for event in events:

@@ -1,13 +1,12 @@
 # Actions (`pyflayer.actions`)
 
-`Bot` owns an `ActionScheduler` and exposes an `ActionFacade` as `bot.actions`. The scheduler
-arbitrates resources for submitted actions and grants a lease while each action runs. Direct calls
-to bot methods remain possible and are outside scheduler arbitration.
+`Bot` owns an `ActionScheduler` and exposes an `ActionFacade` as `bot.actions`. Built-in actions
+request resources from the scheduler and receive a lease while they run. Direct calls to bot methods
+remain available and are not coordinated by the scheduler.
 
-The action layer is the **only writer** of movement, look, hand and window controls. Every built-in
-behaviour (walking, digging, eating, attacking) runs as an action under
-[`ActionScheduler`](#class-actionscheduler), which arbitrates capabilities all-or-nothing and lets
-urgent work preempt long-running jobs without leaving the bot mid-swing.
+Actions that use the lease control surface are arbitrated all-or-nothing. Cooperative preemption
+allows higher-priority actions to interrupt a lease holder; code that bypasses the lease can still
+write bot controls concurrently.
 
 ```python
 from pyflayer.actions import Priority
@@ -18,12 +17,9 @@ await handle
 await bot.actions.dig(BlockPos(12, 63, -4))
 ```
 
-[[toc]]
-
 ## Resources and priorities
 
-Actions declare the resources they need; the scheduler acquires **all** of them or none, so two
-actions can never deadlock by holding different halves of a set.
+Actions declare the resources they need; the scheduler acquires all declared resources or none.
 
 | Resource | Held by |
 |---|---|
@@ -71,8 +67,8 @@ handle = scheduler.run(Dig(pos), priority=Priority.WORK)
 await handle
 ```
 
-`Bot` creates one scheduler (`bot.scheduler`) and one facade (`bot.actions`). Every
-`pyflayer.Bot` movement/look/hand control is coordinated through it.
+`Bot` creates one scheduler (`bot.scheduler`) and one facade (`bot.actions`). Built-in actions
+submitted through that scheduler use its lease controls; direct Bot calls are outside arbitration.
 
 | Member | Meaning |
 |---|---|
@@ -136,7 +132,8 @@ All facade methods return an `ActionHandle` and accept the same `priority`, `pre
 ## Survival monitor
 
 `SurvivalMonitor` subscribes to `HealthEvent` and, when health is at or below `threshold` (default
-`6.0`) and food is available, submits `Eat()` at `Priority.SURVIVAL`. It ignores deaths and duplicate
+`6.0`) and the reported food level is below `max_food`, submits `Eat()` at `Priority.SURVIVAL`. The
+eat action can fail when no food is available in the hotbar. The monitor ignores deaths and duplicate
 eats. The bot starts it on `JoinEvent` and stops it on close/disconnect; `bot.survival.enabled` can
 disable the policy without unsubscribing.
 

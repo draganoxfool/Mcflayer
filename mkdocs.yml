@@ -1,5 +1,5 @@
 site_name: mcflayer
-site_description: asyncio Minecraft Java Edition bot library — quickstart, guide, API reference, roadmap and session log
+site_description: asyncio Minecraft Java Edition bot library — quickstart, guide, cookbook, event and API reference
 site_dir: site
 docs_dir: docs
 copyright: mcflayer documentation
@@ -33,64 +33,64 @@ theme:
 
 nav:
   - Home: index.md
+  - Installation: installation.md
   - Quickstart: quickstart.md
-  - Guide:
-      - Overview: modules/index.md
-      - Errors: modules/errors.md
-      - Models: modules/models.md
-      - Internal: modules/internal.md
-      - Data: modules/data.md
-      - Protocol primitives: modules/protocol.md
-      - Transport: modules/transport.md
-      - Protodef compiler: modules/protodef.md
-      - Auth: modules/auth.md
-      - Protocol client: modules/client.md
-      - Events: modules/events.md
-      - Bot: modules/bot.md
-      - World: modules/world.md
-      - Physics: modules/physics.md
-      - Pathfinding: modules/pathfinding.md
-      - Actions: modules/actions.md
-      - Commands: modules/commands.md
-      - Tasks: modules/tasks.md
-      - Swarm: modules/swarm.md
-  - API reference:
-      - Overview: reference/index.md
-      - pyflayer: reference/pyflayer.md
-      - Errors: reference/errors.md
-      - Models: reference/models.md
-      - Internal: reference/internal.md
-      - Data: reference/data.md
-      - Protocol: reference/protocol.md
-      - Protodef compiler: reference/protodef.md
-      - Auth: reference/auth.md
-      - Events: reference/events.md
-      - Bot: reference/bot.md
-      - World: reference/world.md
-      - Physics: reference/physics.md
-      - Pathfinding: reference/pathfinding.md
-      - Actions: reference/actions.md
-      - Testing: reference/testing.md
-      - CLI: reference/cli.md
-      - Commands: reference/commands.md
-      - Tasks: reference/tasks.md
-      - Swarm: reference/swarm.md
-  - Project:
-      - Architecture: ARCHITECTURE.md
-      - Roadmap: ROADMAP.md
-      - Sessions: sessions.md
-      - Tasks: tasks.md
-      - Prompts: PROMPTS.md
-      - Post prompt: "POST PROMPT.md"
-      - Migrating from discord.py: migrating-from-discordpy.md
-      - Handoff:
-          - M1: handoff/M1.md
-          - M2: handoff/M2.md
-          - M3: handoff/M3.md
-          - M4: handoff/M4.md
-          - M5: handoff/M5.md
-          - M6: handoff/M6.md
-          - M7: handoff/M7.md
+  - Concepts:
+      - Overview: concepts/index.md
+      - asyncio and the event loop: concepts/asyncio.md
+      - Connections and lifecycle: concepts/connection.md
+      - Events: concepts/events.md
+      - World state: concepts/world.md
+      - Physics and movement: concepts/physics.md
+      - Pathfinding and actions: concepts/pathfinding-actions.md
+      - Commands, cogs and extensions: concepts/commands.md
+      - Tasks and loops: concepts/tasks.md
+      - Multi-bot swarms: concepts/swarm.md
+      - Errors, reconnect and logging: concepts/errors.md
+  - Cookbook: cookbook.md
+  - Event Reference:
+      - Overview: reference/events/index.md
+      - Lifecycle and session: reference/events/lifecycle.md
+      - Chat and players: reference/events/chat.md
+      - World and entities: reference/events/world.md
+      - Actions and pathfinding: reference/events/actions.md
+  - API Reference:
+      - Overview: reference/api/index.md
+      - Bot: reference/api/bot.md
+      - Events: reference/api/events.md
+      - Actions: reference/api/actions.md
+      - Pathfinding: reference/api/pathfinding.md
+      - World: reference/api/world.md
+      - Physics: reference/api/physics.md
+      - Commands: reference/api/commands.md
+      - Tasks: reference/api/tasks.md
+      - Swarm: reference/api/swarm.md
+      - Models: reference/api/models.md
+      - Data and versions: reference/api/data.md
+      - Protocol and auth: reference/api/protocol.md
+      - Errors: reference/api/errors.md
+      - Testing and CLI: reference/api/testing-cli.md
+  - FAQ / Troubleshooting: faq.md
+  - Migrating from mineflayer: migrating-from-mineflayer.md
+  - Glossary: glossary.md
+  - Contributing: contributing.md
+  - Architecture: architecture.md
+  - Changelog: changelog.md
+  - Roadmap: roadmap.md
+  - Project internals:
+      - Overview: internals/index.md
+      - Session log: internals/sessions.md
+      - Task board: internals/tasks.md
+      - Prompts and workflow: internals/prompts.md
+      - Handoff M1: internals/handoff/M1.md
+      - Handoff M2: internals/handoff/M2.md
+      - Handoff M3: internals/handoff/M3.md
+      - Handoff M4: internals/handoff/M4.md
+      - Handoff M5: internals/handoff/M5.md
+      - Handoff M6: internals/handoff/M6.md
+      - Handoff M7: internals/handoff/M7.md
+      - Missing features: internals/missing.md
+      - Doc issues: DOC_ISSUES.md
 
 markdown_extensions:
   - admonition
@@ -103,7 +103,11 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
 

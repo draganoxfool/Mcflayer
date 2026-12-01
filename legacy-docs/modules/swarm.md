@@ -24,7 +24,8 @@ view. Each connection decodes its incoming chunk packet before calling `apply_ch
 reuse an existing column rather than replacing it when that copy is not newer.
 
 - a view adds a reference when it acquires a chunk;
-- block updates mutate the shared column; each bot's packet handler may dispatch its own event;
+- block updates mutate the shared column; duplicate updates are suppressed, so only a handler that
+  changes the shared state emits an event;
 - a view only reads/updates chunks *it* references, even though other chunks are in the same store;
 - `clear()` (respawn, disconnect, dimension change) releases refs; the column is collected when the
   last bot releases it;
@@ -70,7 +71,8 @@ cluster = BotCluster("play.example.net", stagger=policy)
 
 ## Coordination
 
-`ClaimRegistry` prevents two bots from working the same spot:
+`ClaimRegistry` records exclusive block and region claims. Callers must acquire and honor a claim
+before starting work; the registry is not automatically connected to action scheduling:
 
 ```python
 if cluster.claims.claim("Miner1", BlockPos(10, 64, 10), ttl=120):
@@ -91,7 +93,8 @@ value = await cluster.blackboard.wait_for("diamonds", timeout=30)
 ```
 
 `PathCache` is an LRU cache keyed by `(server, dimension, start, goal, world_version)`, with
-`invalidate_world(WorldKey)` for block changes. M6's planner fills it; the swarm only owns the cache.
+`invalidate_world(WorldKey)` for block changes. `PathPlanner` uses a cache when one is explicitly
+injected; the swarm does not wire the cluster cache into planners automatically.
 
 `RoleRegistry` (via `cluster.assign_role("Miner1", "miner")`) maps at most one role per bot.
 
@@ -174,9 +177,8 @@ bot = Bot("Steve", world=shared_world, tick_driver=cluster_driver)
 - Server-side connection throttling values differ by implementation; configure `min_interval` for
   your host.
 
-## Tests
+## Verification
 
-```bash
-python -m pytest tests/test_swarm.py -q   # 12 tests
-python -m pytest -q                       # full suite (323 tests)
-```
+The test suite covers selected cluster, reference-counting, staggering, coordination, and failure
+scenarios. It does not establish large-fleet performance or live-server behavior; the 50-bot soak and
+resource benchmarks remain deferred roadmap gates.

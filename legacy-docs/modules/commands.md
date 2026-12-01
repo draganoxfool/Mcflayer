@@ -176,7 +176,9 @@ await bot.unload_extension("my_bot.features")
 
 `load_extension` tracks registrations made during `setup` and rolls them back if setup raises.
 `reload_extension` replaces the module and restores the previous extension state if loading the
-replacement fails; failures are reported as `ExtensionFailed`.
+`reload_extension` replaces the module and restores the previous registered cogs and commands if
+loading the replacement fails; failures are reported as `ExtensionFailed`. Side effects performed
+by extension setup or teardown code are outside this registration rollback.
 
 ## Flags
 

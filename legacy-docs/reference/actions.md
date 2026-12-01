@@ -1,8 +1,8 @@
 # `pyflayer.actions`
 
-Scheduled actions and the single-writer control scheduler. This page documents the public classes and
-functions; the [guide](../modules/actions.md) explains arbitration, preemption and the built-in
-actions.
+Scheduled actions and resource arbitration. Built-in actions use leases for control access; direct
+Bot calls remain available outside scheduler arbitration. This page documents the public classes and
+functions; the [guide](../modules/actions.md) explains preemption and built-in actions.
 
 ```python
 from pyflayer.actions import Action, ActionScheduler, GoTo, Priority, Resource

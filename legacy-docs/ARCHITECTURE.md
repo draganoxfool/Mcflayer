@@ -697,8 +697,9 @@ available outside actions, so single-writer ownership is not enforced for every 
 **Survival.** `SurvivalMonitor` is an always-on background component, not a user action. It subscribes to health/food/air/fire/void events and submits `SURVIVAL` actions (`Eat`, `SwimUp`, `LeaveFire`, `AvoidFall`, `Flee`) through the same scheduler. There is no side channel.
 
 **Current implementation.** `SurvivalMonitor` subscribes to `HealthEvent` and queues `Eat` when
-health is at or below its threshold and food is available. Air, fire, void, attacker detection and
-the other example responses above are not implemented.
+health is at or below its threshold and the reported food level is greater than zero and below
+`max_food`. The action can fail when no food is present in the hotbar. Air, fire, void, attacker
+detection and the other example responses above are not implemented.
 
 ### 2.5 Data-driven `minecraft-data` integration
 

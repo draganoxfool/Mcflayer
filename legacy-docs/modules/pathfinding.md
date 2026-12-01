@@ -98,7 +98,6 @@ Both methods accept a `BlockPos` or a `Vec3` (floored). If the goal cannot be re
 `NoPath` with the best partial `Path` in `exc.fields["partial"]`, unless `allow_partial=True`. A
 complete path is returned either way.
 
-The optional `cache` is any object with `make_key`, `get` and `put` — `swarm.PathCache` satisfies it.
 The optional `cache` is any object with `make_key`, `get` and `put`; `swarm.PathCache` satisfies
 that interface. Pass a `WorldKey` as `world_key` to enable caching. `GoalFollow` with a callable
 target is not cached. The planner currently uses the cache key's default world version and does not

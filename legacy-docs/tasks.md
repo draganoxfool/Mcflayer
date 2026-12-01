@@ -1,3 +1,6 @@
+- [ ] `tasks.loop(time=...)` scheduling (deferred; reconnect pausing is implemented).
+- [x] Modern global block-state ranges are loaded and indexed by `BlockRegistry` when present in the
+      selected data snapshot; the bot's chunk decoder remains reference-version-specific.
 # Tasks
 
 Living backlog. `[x]` means implemented and covered by tests; `[~]` means implementation/tests exist
@@ -48,7 +51,8 @@ shipped implementation.
 - [x] Legacy 1.8 block-state helper (`(id << 4) | meta`).
 - [x] `ShapeTable` with metadata-indexed shapes.
 - [x] `Features` flags + version/protocol mapping.
-- [ ] Modern global block-state tables (`minStateId`/`maxStateId` ranges) — M3.
+- [x] Modern global block-state ranges are loaded and indexed by `BlockRegistry` when present in the
+      selected data snapshot; the bot's chunk decoder remains reference-version-specific.
 - [ ] Structured item-component registry — M2/M3.
 
 ### Protocol primitives
@@ -156,13 +160,13 @@ shipped implementation.
 - [x] Checks, `check_any`, `cooldown` (player/global buckets), `max_concurrency`, `is_owner`,
   `in_dimension`, `has_player_nearby` — cooldowns on the injected `Clock`.
 - [x] `FlagConverter` (`--name value` / `--name=value`), help command and `format_help`.
-- [x] Extension `setup`/`teardown`, load/unload/reload with a per-extension ledger and atomic
-  rollback; 20 reload cycles leak no subscriptions or commands.
+- [x] Extension `setup`/`teardown`, load/unload/reload with a per-extension registration ledger and
+      rollback for failed setup/reload.
 - [x] `tasks.loop` on `seconds`/`minutes`/`hours` or `ticks`, with `count`, `before_loop`,
   `after_loop`, `error`, and cog-driven start/stop.
 - [x] `examples/commands_demo.py` and `tests/test_commands.py` (23 tests).
 - [x] Docs: module guides, API reference pages, migration guide, handoff.
-- [ ] `tasks.loop(time=...)` scheduling and reconnect pausing (deferred).
+- [ ] `tasks.loop(time=...)` scheduling (deferred).
 - [ ] Loop/listener cost benchmark (not required by the gate that ran here).
 
 ## M6 — Pathfinder and actions (implementation present, roadmap gates outstanding)
@@ -186,7 +190,7 @@ shipped implementation.
 - [x] `SurvivalMonitor` eats at `SURVIVAL` priority; bot wiring starts it on join and the scheduler
       applies a death barrier and cleanup on close/disconnect.
 - [x] `commands.requires_idle()`; action/path events exported from `pyflayer.events`.
-- [x] `tests/test_pathfinder.py` (7 tests) and `tests/test_actions.py` (14 tests).
+- [x] Unit tests cover path search, action scheduling, and built-in actions.
 - [x] Docs: `modules/actions.md`, `modules/pathfinding.md`, reference pages, `handoff/M6.md`.
 - [ ] Roadmap validation: 100+ block mixed-terrain live traversal, block-change replan, and
       survival interruption/resume scenarios. These have not been run.
@@ -196,7 +200,8 @@ shipped implementation.
 
 - [x] `Bot(world=..., tick_driver=...)` injection, `Bot.physics_tick()`, `Bot.closed`.
 - [x] `SharedWorldRegistry` / `SharedWorld`: one refcounted `ChunkStore` per `(server, dimension)`,
-      first-copy-wins decode, per-bot held set, refcount GC, dimension rebinding.
+  shared column storage, per-bot held set, refcount GC, dimension rebinding. Incoming chunk packets
+  are still decoded; stored columns can be replaced when a newer version arrives.
 - [x] Idempotent shared block updates: only one bot emits `BlockUpdateEvent`; writes to chunks a bot
       does not hold are dropped.
 - [x] `LoginStaggerPolicy`: minimum interval, jitter, concurrency cap, throttle-kick backoff on the
@@ -210,9 +215,8 @@ shipped implementation.
 - [x] `ClusterMetrics` dict and Prometheus text (bots, shared chunks/bytes, tick timing, claims,
       cache hit/miss). Cluster events `on_bot_spawn`, `on_bot_kicked`, `on_bot_reconnect`,
       `on_bot_error`.
-- [x] `tests/test_swarm.py` (12 tests): refcounts, view isolation, dimension rebinding, staggering,
-      TTL claims, blackboard, LRU cache, three-bot FakeServer cluster, shared chunk/update, kick
-      retirement and one-bot-closed isolation.
+- [x] Tests cover refcounts, view isolation, dimension rebinding, staggering, TTL claims, blackboard,
+  LRU cache, FakeServer cluster behavior, shared updates, kick retirement and bot isolation.
 - [x] Docs: `modules/swarm.md`, `reference/swarm.md`, `handoff/M7.md`, `examples/swarm_miners.py`.
 - [ ] 50-bot Paper soak, shared-memory benchmark and tick-budget benchmark (environment-dependent).
 - [ ] Shared Microsoft token cache / injected `httpx.AsyncClient` (online auth remains untested).
@@ -231,8 +235,9 @@ shipped implementation.
 
 ## Known limitations (current code)
 
-- 1.8.9 has no global block-state ids; modern state tables are not vendored, so `World` resolves
-  legacy ids only (the `PalettedContainer` decoder itself supports modern layouts).
+- The documented end-to-end world target is 1.8.9. Registry snapshots include modern state ranges,
+      but the bot's current chunk decoder and world state-ID handling are not a declaration of full
+      modern protocol support.
 - Only 1.8 chunk data is decoded; the 1.20.2+ chunk-batch flow is not implemented.
 - Microsoft auth is implemented but not exercised against a live account.
 - Chat is unsigned; 1.19.1+ `enforce-secure-profile` servers will reject it when they are supported.

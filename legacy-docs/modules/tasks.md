@@ -36,8 +36,6 @@ async def sample(self):
     ...
 ```
 
-`ticks=N` waits for N `PhysicsTickEvent`s between iterations, so the loop stays aligned with the
-simulation even when wall-clock timing drifts. Without a bot (for example in a unit test) it falls
 `ticks=N` waits for N `PhysicsTickEvent`s between iterations when a bot event source is available.
 Without one, it waits `N / 20` seconds using the injected clock when available, or asyncio time.
 
