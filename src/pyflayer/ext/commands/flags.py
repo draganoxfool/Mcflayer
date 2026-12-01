@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import inspect
 import typing
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 from pyflayer.ext.commands.converters import resolve_converter
 from pyflayer.ext.commands.errors import BadArgument
@@ -63,7 +63,7 @@ class _FlagMeta(type):
                     flags[attr] = declaration
                 elif annotation is not None and attr not in flags:
                     flags[attr] = Flag()
-        cls.__command_flags__ = flags
+        cast(Any, cls).__command_flags__ = flags
         return cls
 
 

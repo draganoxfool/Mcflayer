@@ -421,9 +421,11 @@ class _BoundLoop:
             )
             started = now()
             wait_delay = remaining
-            completed = await self._wait_interruptibly(
-                lambda wait_delay=wait_delay: clock.sleep(wait_delay)
-            )
+
+            async def wait_for_delay(delay: float = wait_delay) -> None:
+                await clock.sleep(delay)
+
+            completed = await self._wait_interruptibly(wait_for_delay)
             if completed:
                 return
             paused_at = self._connection_closed_at

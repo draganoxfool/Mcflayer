@@ -388,10 +388,15 @@ class Bot(_BaseBot):
         if teardown is not None:
             await teardown(self)
         for cog in list(data["ledger"]["cogs"]):
+            if not isinstance(cog, Cog):
+                continue
             if cog.qualified_name in self.cogs:
                 await self.remove_cog(cog.qualified_name)
         for command_obj in data["ledger"]["commands"]:
-            if self.commands.get(command_obj.name) is command_obj:
+            if not isinstance(command_obj, Command):
+                continue
+            existing = self.commands.get(command_obj.name)
+            if existing is command_obj:
                 self.remove_command(command_obj.name)
         self._extensions.pop(name, None)
         self._purge(module)
@@ -432,17 +437,24 @@ class Bot(_BaseBot):
         if data is None:
             return
         for cog in data["ledger"]["cogs"]:
+            if not isinstance(cog, Cog):
+                continue
             for command_obj in cog.get_commands():
-                if self.commands.get(command_obj.name) is command_obj:
+                existing = self.commands.get(command_obj.name)
+                if existing is command_obj:
                     self.remove_command(command_obj.name)
             for loop in cog.get_loops():
                 loop.cancel()
             self.events.unsubscribe_owner(cog)
             self._cog_subs.pop(cog, None)
-            if self.cogs.get(cog.qualified_name) is cog:
+            existing_cog = self.cogs.get(cog.qualified_name)
+            if existing_cog is cog:
                 self.cogs.pop(cog.qualified_name, None)
         for command_obj in data["ledger"]["commands"]:
-            if self.commands.get(command_obj.name) is command_obj:
+            if not isinstance(command_obj, Command):
+                continue
+            existing = self.commands.get(command_obj.name)
+            if existing is command_obj:
                 self.remove_command(command_obj.name)
 
     def _purge(self, module: Any) -> None:

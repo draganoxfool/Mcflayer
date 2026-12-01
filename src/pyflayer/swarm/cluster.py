@@ -375,7 +375,7 @@ class BotCluster:
 
     # ------------------------------------------------------------------ lifecycle
     async def __aenter__(self) -> BotCluster:
-        await self.start()
+        self.start()
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
@@ -398,7 +398,9 @@ class BotCluster:
                 )
 
     async def wait_until_ready(
-        self, *, timeout: float = 30.0  # noqa: ASYNC109 - public readiness wait
+        self,
+        *,
+        timeout: float = 30.0,  # noqa: ASYNC109 - public readiness wait
     ) -> None:
         """Wait until every managed bot has spawned.
 
@@ -421,9 +423,7 @@ class BotCluster:
             driver.stop()
         current = asyncio.current_task()
         supervisors = [
-            task
-            for task in self._supervisors.values()
-            if task is not current and not task.done()
+            task for task in self._supervisors.values() if task is not current and not task.done()
         ]
         for task in supervisors:
             task.cancel()

@@ -276,9 +276,7 @@ async def test_cluster_shares_chunks_ticks_and_broadcasts() -> None:
         assert stats["chunks"] == 1
         assert stats["refs"] == 3
 
-        tick = await asyncio.wait_for(
-            bots[0].wait_for(PhysicsTickEvent, timeout=2.0), timeout=3.0
-        )
+        tick = await asyncio.wait_for(bots[0].wait_for(PhysicsTickEvent, timeout=2.0), timeout=3.0)
         assert tick.tick >= 0
 
         sent = await cluster.broadcast("hello swarm")
@@ -399,3 +397,10 @@ async def test_cluster_one_bot_closing_does_not_stop_the_other() -> None:
     finally:
         await cluster.stop()
         await server.stop()
+
+
+async def test_cluster_async_context_manager_starts_and_stops() -> None:
+    cluster = BotCluster("127.0.0.1", use_srv=False)
+    async with cluster:
+        assert cluster._started
+    assert not cluster._started

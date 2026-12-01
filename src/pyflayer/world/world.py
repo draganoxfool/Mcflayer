@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
+from typing import cast
 
 import numpy as np
 
@@ -178,12 +179,12 @@ class World:
             block_id = block.id
 
             def predicate(states: np.ndarray) -> np.ndarray:
-                return (states >> 4) == block_id
+                return cast(np.ndarray, (states >> 4) == block_id)
         elif isinstance(matching, int):
             state_id = matching
 
             def predicate(states: np.ndarray) -> np.ndarray:
-                return states == state_id
+                return cast(np.ndarray, states == state_id)
         else:
             user_predicate = matching
             predicate = np.vectorize(lambda value: bool(user_predicate(int(value))))

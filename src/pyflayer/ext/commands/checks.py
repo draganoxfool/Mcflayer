@@ -12,7 +12,7 @@ import inspect
 import time
 from collections.abc import Awaitable, Callable
 from enum import Enum
-from typing import Any
+from typing import Any, cast
 
 from pyflayer.ext.commands.errors import (
     CheckFailure,
@@ -55,7 +55,7 @@ def check(predicate: Check) -> Callable[[Callable[..., Any]], Callable[..., Any]
         checks = getattr(func, "__commands_checks__", None)
         if checks is None:
             checks = []
-            func.__commands_checks__ = checks
+            cast(Any, func).__commands_checks__ = checks
         checks.append(predicate)
         return func
 
@@ -205,7 +205,7 @@ def cooldown(
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         mapping = CooldownMapping.from_cooldown(rate, per, type)
-        func.__commands_cooldown__ = mapping
+        cast(Any, func).__commands_cooldown__ = mapping
         return func
 
     return decorator
@@ -220,7 +220,7 @@ def max_concurrency(
     """Limit how many invocations of a command may run at once."""
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        func.__commands_max_concurrency__ = number, per, wait
+        cast(Any, func).__commands_max_concurrency__ = number, per, wait
         return func
 
     return decorator

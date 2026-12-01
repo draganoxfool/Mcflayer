@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 from pyflayer.events.catalog import event_for_name
 from pyflayer.ext.commands.core import Command
@@ -25,7 +25,7 @@ def listener(name: str | None = None) -> Callable[[Callable[..., Any]], Callable
     """
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-        func.__cog_listener__ = name or func.__name__
+        cast(Any, func).__cog_listener__ = name or func.__name__
         return func
 
     return decorator
@@ -52,8 +52,8 @@ class CogMeta(type):
             elif isinstance(value, Loop):
                 loops.append((attr, value))
             elif callable(value) and hasattr(value, "__cog_listener__"):
-                listeners.append((value.__cog_listener__, value))
-        cls = super().__new__(mcls, name, bases, namespace)
+                listeners.append((cast(Any, value).__cog_listener__, value))
+        cls = cast(Any, super().__new__(mcls, name, bases, namespace))
         cls.__cog_commands__ = list(commands.values())
         cls.__cog_listeners__ = listeners
         cls.__cog_loops__ = loops

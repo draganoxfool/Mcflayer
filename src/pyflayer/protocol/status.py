@@ -100,10 +100,12 @@ def _ping_payload(value: int) -> bytes:
 
 def _as_int(value: object, default: int = 0) -> int:
     """Coerce an optional status field, falling back for malformed values."""
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
+    if isinstance(value, (bool, int, float, str, bytes, bytearray)):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+    return default
 
 
 def parse_status_json(payload: str | bytes, *, latency_ms: float = 0.0) -> ServerStatus:
@@ -114,8 +116,10 @@ def parse_status_json(payload: str | bytes, *, latency_ms: float = 0.0) -> Serve
         raise MalformedPacket("status response is not valid JSON", reason=str(exc)) from exc
     if not isinstance(data, dict):
         raise MalformedPacket("status response must be a JSON object")
-    version = data.get("version") if isinstance(data.get("version"), dict) else {}
-    players = data.get("players") if isinstance(data.get("players"), dict) else {}
+    raw_version = data.get("version")
+    version: dict[str, object] = raw_version if isinstance(raw_version, dict) else {}
+    raw_players = data.get("players")
+    players: dict[str, object] = raw_players if isinstance(raw_players, dict) else {}
     sample_raw = players.get("sample")
     sample: list[StatusPlayer] = []
     if isinstance(sample_raw, list):

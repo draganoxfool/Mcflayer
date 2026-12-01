@@ -381,12 +381,12 @@ class _Writer:
             items = tuple(cast(Iterable[Any], value))
             self.i32(len(items))
             for item in items:
-                self.i32(int(item))
+                self.i32(int(cast(Any, item)))
         elif tag == TAG_LONG_ARRAY:
             items = tuple(cast(Iterable[Any], value))
             self.i32(len(items))
             for item in items:
-                self.i64(int(item))
+                self.i64(int(cast(Any, item)))
         else:
             raise MalformedPacket("unknown NBT tag type", tag=tag)
 
