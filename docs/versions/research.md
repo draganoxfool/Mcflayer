@@ -140,18 +140,18 @@ Tiers are earned by evidence, not declared. The definitions used by the library 
 | Version | Protocol | Proposed tier | Evidence today | Gap to the next tier |
 |---|---:|---|---|---|
 | **1.8.9** (data key `1.8`) | 47 | **Tier 1** | Existing unit/golden/loopback suite, live vanilla 1.8.9 probes recorded in `bugs.md`, full Bot API | — (baseline) |
-| 1.20.4 | 765 | **Tier 3** | Data loads; every packet in every state/direction compiles with the current compiler; configuration packets exist in data | Codecs not golden-tested; no configuration adapter; no live login/basic play → cannot claim Tier 2 yet |
-| 26.1 | 775 | **Tier 3** | Data loads; every packet compiles; chunk/heightmap/fluid-count layout identified | Same as 1.20.4, plus the 26.x naming and fluid-count format |
+| 1.12.2 | 340 | **Tier 2** | Combat adapter, legacy chunks, login/settings/block-change tests | Live server and anti-cheat gate |
+| 1.20.4 | 765 | **Tier 2** | Configuration adapter, paletted chunks, global states, packet round trips | Live server and anti-cheat gate |
+| 26.1 | 775 | **Tier 2** | 26.x adapter, fluid-count chunks, modern settings/chat | Live server and anti-cheat gate |
 | 26.2, 26.3 | 776, 777 | **Unsupported** | No `minecraft-data` files exist at the research commit | Wait for upstream data |
-| 1.21.11 and older | 4 – 774 | **Unsupported** (until fetched) | Version metadata exists, data not vendored | Phase 4 data fetcher; then Tier 3 by construction |
+| Other 1.9–1.21.x versions | 4 – 774 | **Unsupported** (until fetched) | Version metadata exists, data and adapters are not bundled | Fetch data and add a family adapter |
 | 1.7 and older, snapshots/pre-releases | < 4, `10737418xx` | **Out of scope** | — | Explicitly not supported |
 
-Recommended target once Phases 4–6 land (subject to real-server evidence):
+Implemented target after Phases 4–6 (subject to real-server evidence):
 
-- **Tier 1:** 1.8.9 **and** 1.20.4 (closest configuration-era representative) **and** 26.1 or 26.3
-  once upstream data is available. One representative per major era, no more.
-- **Tier 2:** the patch releases that share a Tier 1 family's protocol file (1.20.3, 1.20.6, 26.1.1,
-  26.1.2, …) after codec golden tests and a login/basic-play smoke test.
+- **Tier 1:** 1.8.9.
+- **Tier 2:** 1.12.2, 1.20.4 and 26.1, the representatives wired for this release. Patch releases that
+  share a family's protocol file can be added after codec and login/basic-play smoke tests.
 - **Tier 3:** every other version for which `minecraft-data` has files, generated automatically by
   the data fetcher and labelled experimental.
 

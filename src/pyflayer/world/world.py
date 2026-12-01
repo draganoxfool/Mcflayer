@@ -39,14 +39,14 @@ class World:
         self,
         mc: McData,
         *,
-        min_y: int = 0,
-        height: int = 256,
+        min_y: int | None = None,
+        height: int | None = None,
         dimension: int | str = 0,
     ) -> None:
         self.mc = mc
         self.chunks: dict[ChunkPos, ChunkColumn] = {}
-        self.min_y = min_y
-        self.height = height
+        self.min_y = mc.features.world_min_y if min_y is None else min_y
+        self.height = mc.features.world_height if height is None else height
         self.dimension = dimension
         self._blocks: dict[int, BlockState] = {}
 
@@ -101,7 +101,7 @@ class World:
         state_id = self.block_state_id(pos)
         state = self._blocks.get(state_id)
         if state is None:
-            state = BlockState.from_legacy(state_id, self.mc)
+            state = BlockState.from_state_id(state_id, self.mc)
             self._blocks[state_id] = state
         return state
 
@@ -176,10 +176,16 @@ class World:
             block = self.mc.blocks.get(matching)
             if block is None:
                 return []
-            block_id = block.id
+            if self.mc.blocks.modern:
+                low, high = self.mc.blocks.state_range(matching)
 
-            def predicate(states: np.ndarray) -> np.ndarray:
-                return cast(np.ndarray, (states >> 4) == block_id)
+                def predicate(states: np.ndarray) -> np.ndarray:
+                    return cast(np.ndarray, (states >= low) & (states <= high))
+            else:
+                block_id = block.id
+
+                def predicate(states: np.ndarray) -> np.ndarray:
+                    return cast(np.ndarray, (states >> 4) == block_id)
         elif isinstance(matching, int):
             state_id = matching
 

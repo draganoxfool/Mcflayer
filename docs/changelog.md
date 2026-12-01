@@ -12,6 +12,23 @@ description: Release history for mcflayer, newest first, with the verified refer
 This changelog is summarized from the repository history. The verified reference target throughout is
 **Minecraft 1.8.9 / protocol 47**; newer vendored data does not imply verified support.
 
+## 2.0.0
+
+- Added the version registry, data-driven feature flags and family adapters. `Bot` accepts
+  `version="auto"`, release names and protocol numbers; unsupported families fail with
+  `UnsupportedVersion`/`UnsupportedFeatureError` instead of silently using 1.8.9 behaviour.
+- Added the schema compiler (interpreted, generated and compile-on-first-use backends) and the
+  verified data fetcher/lockfile CLI. The wheel bundles 1.8.9; 1.12.2, 1.20.4 and 26.1 are
+  pinned for fetch.
+- Added the combat adapter for 1.12.2 and modern adapters for 1.20.4 and 26.1, including
+  configuration-state login, paletted chunk decoding, global block states, modern settings/chat
+  packets and per-family physics profiles.
+- Added the 26.1 chunk-section fluid count and the 1.21.5+ no-length-prefix paletted container
+  path.
+- **Support status:** 1.8.9 is Tier 1. 1.12.2, 1.20.4 and 26.1 are Tier 2: wired, with
+  login/configuration, chunk and packet round trips covered in-process, but not yet validated
+  against live servers or anti-cheat. See the [support matrix](versions/support-matrix.md).
+
 ## 1.1.1
 
 - Documentation rewritten around Quickstart, Guide, Cookbook, Event Reference and API Reference.

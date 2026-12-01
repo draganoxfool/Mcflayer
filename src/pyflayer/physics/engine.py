@@ -39,13 +39,20 @@ class _WorldReader(Protocol):
 
 
 class PhysicsEngine:
-    """Player physics with version-independent 1.8 constants."""
+    """Player physics with a version-family constant profile."""
 
-    __slots__ = ("gravity", "step_height")
+    __slots__ = ("gravity", "profile", "step_height")
 
-    def __init__(self, *, step_height: float = STEP_HEIGHT, gravity: float = GRAVITY) -> None:
-        self.step_height = step_height
-        self.gravity = gravity
+    def __init__(
+        self,
+        *,
+        step_height: float = STEP_HEIGHT,
+        gravity: float = GRAVITY,
+        profile: object | None = None,
+    ) -> None:
+        self.profile = profile
+        self.step_height = float(getattr(profile, "step_height", step_height))
+        self.gravity = float(getattr(profile, "gravity", gravity))
 
     def step(
         self,
@@ -56,6 +63,11 @@ class PhysicsEngine:
         """Advance ``state`` by one 20 TPS tick."""
         yaw = float(controls.yaw)
         sprinting = controls.sprint and not controls.sneak
+        player_speed = float(getattr(self.profile, "player_speed", PLAYER_SPEED))
+        air_acceleration = float(getattr(self.profile, "air_acceleration", AIR_ACCELERATION))
+        jump_velocity = float(getattr(self.profile, "jump_velocity", JUMP_VELOCITY))
+        sprint_multiplier = float(getattr(self.profile, "sprint_multiplier", SPRINT_MULTIPLIER))
+        liquid_gravity = float(getattr(self.profile, "liquid_gravity", 0.02))
         sneaking = controls.sneak
         input_scale = 0.98 * (SNEAK_MULTIPLIER if sneaking else 1.0)
         forward = _clamp(controls.forward, -1.0, 1.0) * input_scale
@@ -68,7 +80,7 @@ class PhysicsEngine:
             if medium.in_water or medium.in_lava:
                 velocity = replace(velocity, y=velocity.y + 0.04)
             elif on_ground:
-                velocity = replace(velocity, y=JUMP_VELOCITY)
+                velocity = replace(velocity, y=jump_velocity)
                 if sprinting:
                     sin, cos = _sin_cos(yaw)
                     velocity = Vec3(
@@ -80,16 +92,16 @@ class PhysicsEngine:
                 # turns ``on_ground`` off for the following tick.
 
         if medium.in_water or medium.in_lava:
-            acceleration = AIR_ACCELERATION
+            acceleration = air_acceleration
         elif on_ground:
             friction = medium.slipperiness * 0.91
-            speed = PLAYER_SPEED * medium.speed_multiplier
+            speed = player_speed * medium.speed_multiplier
             if sprinting:
-                speed *= SPRINT_MULTIPLIER
+                speed *= sprint_multiplier
             acceleration = speed * (_GROUND_ACCELERATION / (friction * friction * friction))
         else:
             # Vanilla gives sprinting players a small airborne acceleration bonus.
-            acceleration = AIR_ACCELERATION * (1.3 if sprinting else 1.0)
+            acceleration = air_acceleration * (1.3 if sprinting else 1.0)
 
         velocity = _apply_input(velocity, forward, strafe, yaw, acceleration)
         if medium.on_ladder:
@@ -135,11 +147,11 @@ class PhysicsEngine:
 
         if medium.in_water:
             vx *= 0.8
-            vy = vy * 0.8 - 0.02
+            vy = vy * 0.8 - liquid_gravity
             vz *= 0.8
         elif medium.in_lava:
             vx *= 0.5
-            vy = vy * 0.5 - 0.02
+            vy = vy * 0.5 - liquid_gravity
             vz *= 0.5
         else:
             vy = (vy - self.gravity) * 0.98

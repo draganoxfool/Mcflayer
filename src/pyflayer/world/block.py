@@ -55,3 +55,34 @@ class BlockState:
             name=block.name if block is not None else f"unknown:{block_id}",
             block=block,
         )
+
+    @classmethod
+    def from_global(cls, state_id: int, mc: McData) -> BlockState:
+        """Resolve a 1.13+ global block-state id against a data snapshot."""
+        state_id = int(state_id)
+        if state_id == 0:
+            return cls(state_id=0, block_id=0, metadata=0, name="air", block=mc.blocks.get(0))
+        try:
+            block, metadata = mc.blocks.from_state_id(state_id)
+        except Exception:
+            return cls(
+                state_id=state_id,
+                block_id=0,
+                metadata=0,
+                name=f"unknown:{state_id}",
+                block=None,
+            )
+        return cls(
+            state_id=state_id,
+            block_id=block.id,
+            metadata=metadata,
+            name=block.name,
+            block=block,
+        )
+
+    @classmethod
+    def from_state_id(cls, state_id: int, mc: McData) -> BlockState:
+        """Resolve either a legacy or global state id using the loaded registry."""
+        if mc.blocks.modern:
+            return cls.from_global(state_id, mc)
+        return cls.from_legacy(state_id, mc)

@@ -80,7 +80,7 @@ python -c "import pyflayer; print(pyflayer.__version__, pyflayer.PROTOCOL_VERSIO
 Expected output resembles:
 
 ```text
-1.1.1 47
+2.0.0 47
 ```
 
 You can also inspect the bundled data without a network connection:
@@ -109,9 +109,9 @@ Copy the printed path into `PYFLAYER_DATA_DIR` before loading that version:
 export PYFLAYER_DATA_DIR="$HOME/.cache/pyflayer/minecraft-data/00cce56d0312"
 ```
 
-Use `PYFLAYER_CACHE_DIR` to put the cache somewhere else. A fetched version is data, not a
-support claim: only 1.8.9 currently has a complete adapter and Tier 1 evidence. See
-[Packaging and version data](versions/packaging.md).
+Use `PYFLAYER_CACHE_DIR` to put the cache somewhere else. 1.8.9 is the Tier 1 reference;
+1.12.2, 1.20.4 and 26.1 are wired Tier 2 families with in-process tests but no live-server
+guarantee. See the [support matrix](versions/support-matrix.md).
 
 ## Install the documentation toolchain
 

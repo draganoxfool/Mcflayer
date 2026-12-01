@@ -129,6 +129,18 @@ class ChunkColumn:
         return clone
 
     @classmethod
+    def from_modern(
+        cls,
+        pos: ChunkPos,
+        *,
+        min_y: int,
+        height: int,
+        sections: list[ChunkSection | None],
+    ) -> ChunkColumn:
+        """Build a column from modern paletted sections."""
+        return cls(pos, min_y=min_y, height=height, sections=sections)
+
+    @classmethod
     def from_legacy(cls, pos: ChunkPos, data: LegacyChunkData) -> ChunkColumn:
         """Build a column from a decoded 1.8 chunk payload."""
         sections: list[ChunkSection | None] = [None] * (256 // 16)

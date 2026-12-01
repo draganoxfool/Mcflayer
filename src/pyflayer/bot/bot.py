@@ -103,7 +103,7 @@ class BotState:
     food: int
     saturation: float
     game_mode: int | None
-    dimension: int | None
+    dimension: int | str | None
     dead: bool
 
 
@@ -228,7 +228,7 @@ class Bot:
         self.food = 20
         self.saturation = 5.0
         self.game_mode: int | None = None
-        self.dimension: int | None = None
+        self.dimension: int | str | None = None
         self.dead = False
         self.joined = False
         self.spawned = False
@@ -250,7 +250,7 @@ class Bot:
         self.experience: tuple[float, int, int] = (0.0, 0, 0)
         self.attributes: dict[str, float] = {}
         self.kick_reason: ChatComponent | None = None
-        self.physics = PhysicsEngine()
+        self.physics = PhysicsEngine(profile=self.adapter.physics_profile())
         self.physics_state: PlayerState | None = None
         self.controls = ControlState()
         self.movement = MovementTracker()
@@ -301,6 +301,7 @@ class Bot:
         self.version = version.display_name
         self.version_info = mc.version
         self.adapter = adapter_for(mc)
+        self.physics = PhysicsEngine(profile=self.adapter.physics_profile())
         self._auto_version = False
         log.info(
             "auto-detected Minecraft %s (protocol %s) from status ping",
@@ -384,6 +385,7 @@ class Bot:
                 self.world = World(client.mc)
                 self.entities = EntityTracker(client.mc)
                 self.adapter = adapter_for(client.mc)
+                self.physics = PhysicsEngine(profile=self.adapter.physics_profile())
                 self.version_info = client.mc.version
             self.username = session.username
             self.uuid = session.uuid
@@ -600,7 +602,9 @@ class Bot:
         """Ask the server to respawn the player."""
         if self.client is None:
             raise ConnectionClosed("not connected")
-        await self.client.send_packet("client_command", {"payload": "perform_respawn"})
+        await self.client.send_packet(
+            "client_command", self.adapter.client_command_fields("perform_respawn")
+        )
 
     # ------------------------------------------------------------------ movement controls
     def set_movement(
@@ -818,7 +822,10 @@ class Bot:
     async def _on_join(self, packet: Packet) -> None:
         self.entity_id = int(packet.fields.get("entityId", 0))
         self.game_mode = int(packet.fields.get("gameMode", 0))
-        self.dimension = int(packet.fields.get("dimension", 0))
+        dimension = packet.fields.get("dimension")
+        if dimension is None:
+            dimension = packet.fields.get("worldName", 0)
+        self.dimension = dimension if isinstance(dimension, str) else int(dimension)
         self.world.set_dimension(self.dimension)
         self.joined = True
         self._join_event = JoinEvent(
@@ -827,7 +834,7 @@ class Bot:
             dimension=self.dimension,
             difficulty=int(packet.fields.get("difficulty", 0)),
             max_players=int(packet.fields.get("maxPlayers", 0)),
-            level_type=str(packet.fields.get("levelType", "")),
+            level_type=str(packet.fields.get("levelType", packet.fields.get("worldType", ""))),
         )
         self._ready.set()
         await self._send_settings()
@@ -837,16 +844,9 @@ class Bot:
     async def _send_settings(self) -> None:
         if self.client is None:
             return
-        await self.client.send_packet(
-            "settings",
-            {
-                "locale": "en_US",
-                "viewDistance": 2,
-                "chatFlags": 0,
-                "chatColors": True,
-                "skinParts": 0x7F,
-            },
-        )
+        if not self.client.has_packet("play", "toServer", "settings"):
+            return
+        await self.client.send_packet("settings", self.adapter.settings_fields())
 
     async def _on_keep_alive(self, packet: Packet) -> None:
         if self.client is None:
@@ -869,25 +869,44 @@ class Bot:
 
     async def _on_position(self, packet: Packet) -> None:
         fields = packet.fields
-        flags = int(fields.get("flags", 0)) & 0xFF
         previous = self.physics_state.position if self.physics_state is not None else None
         if previous is None:
             previous = self.position or Vec3(0.0, 0.0, 0.0)
+        raw_flags = fields.get("flags", 0)
         x = float(fields.get("x", 0.0))
         y = float(fields.get("y", 0.0))
         z = float(fields.get("z", 0.0))
-        if flags & 0x01:
-            x += previous.x
-        if flags & 0x02:
-            y += previous.y
-        if flags & 0x04:
-            z += previous.z
         yaw = float(fields.get("yaw", 0.0))
         pitch = float(fields.get("pitch", 0.0))
-        if flags & 0x08:
-            yaw += self.yaw
-        if flags & 0x10:
-            pitch += self.pitch
+        if isinstance(raw_flags, dict):
+            if raw_flags.get("x"):
+                x += previous.x
+            if raw_flags.get("y"):
+                y += previous.y
+            if raw_flags.get("z"):
+                z += previous.z
+            if raw_flags.get("yaw"):
+                yaw += self.yaw
+            if raw_flags.get("pitch"):
+                pitch += self.pitch
+            if raw_flags.get("dx"):
+                x += float(fields.get("dx", 0.0))
+            if raw_flags.get("dy"):
+                y += float(fields.get("dy", 0.0))
+            if raw_flags.get("dz"):
+                z += float(fields.get("dz", 0.0))
+        else:
+            flags = int(raw_flags) & 0xFF
+            if flags & 0x01:
+                x += previous.x
+            if flags & 0x02:
+                y += previous.y
+            if flags & 0x04:
+                z += previous.z
+            if flags & 0x08:
+                yaw += self.yaw
+            if flags & 0x10:
+                pitch += self.pitch
 
         on_ground = self.physics_state.on_ground if self.physics_state is not None else False
         self.position = Vec3(x, y, z)
@@ -915,6 +934,9 @@ class Bot:
 
     async def _on_spawn_position(self, packet: Packet) -> None:
         location = packet.fields.get("location")
+        global_pos = packet.fields.get("globalPos")
+        if isinstance(global_pos, dict):
+            location = global_pos.get("location", location)
         if isinstance(location, BlockPos):
             self.spawn_position = location
         elif isinstance(location, dict) and {"x", "y", "z"} <= location.keys():
@@ -925,7 +947,15 @@ class Bot:
     async def _on_chat(self, packet: Packet) -> None:
         from pyflayer.bot.chat import parse_chat_json
 
-        raw = packet.fields.get("message", "")
+        raw = packet.fields.get("message")
+        if raw is None:
+            raw = packet.fields.get("plainMessage")
+        if raw is None:
+            raw = packet.fields.get("content")
+        if raw is None:
+            raw = packet.fields.get("unsignedChatContent")
+        if raw is None:
+            raw = ""
         position = int(packet.fields.get("position", 0))
         message = parse_chat_json(raw if isinstance(raw, str | bytes) else str(raw), position)
         self.events.dispatch(ChatEvent(message=message))
@@ -947,7 +977,15 @@ class Bot:
     async def _on_respawn(self, packet: Packet) -> None:
         previous = self.dimension
         self.dead = False
-        self.dimension = int(packet.fields.get("dimension", self.dimension or 0))
+        dimension = packet.fields.get("dimension")
+        world_state = packet.fields.get("worldState")
+        if dimension is None and isinstance(world_state, dict):
+            global_pos = world_state.get("globalPos")
+            if isinstance(global_pos, dict):
+                dimension = global_pos.get("dimensionName")
+        if dimension is None:
+            dimension = packet.fields.get("worldName", self.dimension or 0)
+        self.dimension = dimension if isinstance(dimension, str) else int(dimension)
         self.world.clear()
         self.world.set_dimension(self.dimension)
         self.entities.clear()
@@ -1181,11 +1219,16 @@ class Bot:
             self.events.dispatch(EntityMoveEvent(entity))
 
     async def _on_entity_teleport(self, packet: Packet) -> None:
+        yaw = packet.fields.get("yaw", 0)
+        pitch = packet.fields.get("pitch", 0)
+        if self.world.mc.features.protocol >= 775:
+            yaw = int(float(yaw) * 256.0 / 360.0)
+            pitch = int(float(pitch) * 256.0 / 360.0)
         entity = self.entities.teleport(
             int(packet.fields.get("entityId", 0)),
             self.adapter.fixed_position(packet.fields),
-            yaw=int(packet.fields.get("yaw", 0)),
-            pitch=int(packet.fields.get("pitch", 0)),
+            yaw=int(yaw),
+            pitch=int(pitch),
             on_ground=bool(packet.fields.get("onGround", False)),
         )
         if entity is not None:
@@ -1342,6 +1385,9 @@ _HANDLERS: dict[str, Callable[[Bot, Packet], Awaitable[None]]] = {
     "position": Bot._on_position,
     "spawn_position": Bot._on_spawn_position,
     "chat": Bot._on_chat,
+    "system_chat": Bot._on_chat,
+    "player_chat": Bot._on_chat,
+    "profileless_chat": Bot._on_chat,
     "update_health": Bot._on_health,
     "respawn": Bot._on_respawn,
     "kick_disconnect": Bot._on_kick,

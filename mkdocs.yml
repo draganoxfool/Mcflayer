@@ -35,6 +35,8 @@ nav:
   - Home: index.md
   - Installation: installation.md
   - Packaging and version data: versions/packaging.md
+  - Support matrix: versions/support-matrix.md
+  - ViaVersion and proxies: versions/viaversion.md
   - Quickstart: quickstart.md
   - Concepts:
       - Overview: concepts/index.md
@@ -48,6 +50,7 @@ nav:
       - Tasks and loops: concepts/tasks.md
       - Multi-bot swarms: concepts/swarm.md
       - Errors, reconnect and logging: concepts/errors.md
+      - Server bot automation: concepts/automation.md
   - Cookbook: cookbook.md
   - Event Reference:
       - Overview: reference/events/index.md
@@ -66,6 +69,7 @@ nav:
       - Commands: reference/api/commands.md
       - Tasks: reference/api/tasks.md
       - Swarm: reference/api/swarm.md
+      - Automation: reference/api/automation.md
       - Models: reference/api/models.md
       - Data and versions: reference/api/data.md
       - Protocol and auth: reference/api/protocol.md

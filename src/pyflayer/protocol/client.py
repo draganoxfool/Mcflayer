@@ -36,6 +36,7 @@ from pyflayer.protocol.auth.offline import OfflineAuth
 from pyflayer.protocol.auth.session_join import server_hash
 from pyflayer.protocol.connection import DEFAULT_PORT, Connection
 from pyflayer.protocol.crypto import encrypt_rsa
+from pyflayer.protocol.layout import chat_fields, login_start_fields, settings_fields
 from pyflayer.protocol.protodef import Packet
 from pyflayer.protocol.registry import PacketRegistry
 from pyflayer.protocol.state import StateMachine
@@ -179,9 +180,15 @@ class ProtocolClient:
             self.session = await self.auth.login()
             log.debug("logging in as %s (%s)", self.session.username, self.session.uuid)
             await self._send(
-                "login", "toServer", "login_start", {"username": self.session.username}
+                "login",
+                "toServer",
+                "login_start",
+                login_start_fields(self.mc, self.session.username, self.session.uuid),
             )
             await self._login_loop()
+            if self.mc.features.configuration_state:
+                self.state.transition(ConnectionState.CONFIGURATION)
+                await self._configuration_loop()
             self.state.transition(ConnectionState.PLAY)
         except BaseException:
             # A rejected or interrupted login must not leave the socket open.
@@ -215,8 +222,18 @@ class ProtocolClient:
         await self._send("play", "toServer", name, fields or {})
 
     async def send_chat(self, message: str) -> None:
-        """Send a chat message or ``/command`` (1.8 unsigned chat)."""
+        """Send a chat message or ``/command`` using this version's chat packet."""
+        if self.mc.features.modern_chat:
+            await self.send_packet("chat_message", chat_fields(self.mc, message))
+            return
         await self.send_packet("chat", {"message": message})
+
+    def has_packet(self, state: str, direction: str, name: str) -> bool:
+        """Whether the loaded protocol declares a packet."""
+        try:
+            return name in self.registry.packet_names(state, direction)
+        except (KeyError, ValueError):
+            return False
 
     # ------------------------------------------------------------------ receive
     async def packets(self) -> AsyncIterator[Packet]:
@@ -300,8 +317,53 @@ class ProtocolClient:
                     access_token=self.session.access_token,
                     xuid=self.session.xuid,
                 )
+                if self.has_packet("login", "toServer", "login_acknowledged"):
+                    await self._send("login", "toServer", "login_acknowledged", {})
                 return
             log.debug("ignoring login packet %s", name)
+
+    async def _configuration_loop(self) -> None:
+        """Complete the 1.20.2+ configuration exchange."""
+        if self.has_packet("configuration", "toServer", "settings"):
+            await self._send(
+                "configuration", "toServer", "settings", settings_fields(self.mc)
+            )
+        while True:
+            payload = await self._read_login_payload()
+            try:
+                packet = self.registry.decode(
+                    "configuration", "toClient", payload, strict=False
+                )
+            except UnknownPacket as exc:
+                raise ProtocolError(
+                    "unknown configuration packet",
+                    packet_id=exc.packet_id,
+                    raw=exc.raw[:64],
+                ) from exc
+            name = packet.name
+            if name == "disconnect":
+                reason = ChatComponent.parse(packet.fields.get("reason", ""))
+                raise LoginRejected("server rejected configuration", reason=reason)
+            if name == "keep_alive":
+                await self._send(
+                    "configuration",
+                    "toServer",
+                    "keep_alive",
+                    {"keepAliveId": int(packet.fields.get("keepAliveId", 0))},
+                )
+                continue
+            if name == "ping":
+                await self._send(
+                    "configuration",
+                    "toServer",
+                    "pong",
+                    {"id": int(packet.fields.get("id", 0))},
+                )
+                continue
+            if name == "finish_configuration":
+                await self._send("configuration", "toServer", "finish_configuration", {})
+                return
+            log.debug("ignoring configuration packet %s", name)
 
     async def _read_login_payload(self) -> bytes:
         if self.connection is None:

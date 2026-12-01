@@ -188,6 +188,7 @@ class PalettedContainer:
         size: int = 4096,
         min_bits: int = 4,
         spanning: bool = False,
+        no_length_prefix: bool = False,
     ) -> PalettedContainer:
         """Decode a modern block/biome container.
 
@@ -196,6 +197,7 @@ class PalettedContainer:
             size: Number of entries (4096 for blocks, 64 for biomes).
             min_bits: Minimum index width (4 for blocks, 1 for biomes).
             spanning: Use the pre-1.16 layout where entries may straddle longs.
+            no_length_prefix: 1.21.5+ omits the VarInt long-array length.
 
         Raises:
             MalformedPacket: On a truncated or inconsistent container.
@@ -210,7 +212,11 @@ class PalettedContainer:
 
             raise MalformedPacket("negative palette length", length=palette_length)
         palette = tuple(reader.read_varint() for _ in range(palette_length))
-        data_length = reader.read_varint()
+        if no_length_prefix:
+            per_long = max(1, 64 // bits)
+            data_length = math.ceil(size / per_long)
+        else:
+            data_length = reader.read_varint()
         if data_length < 0:
             from pyflayer.errors import MalformedPacket
 

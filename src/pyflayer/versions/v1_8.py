@@ -39,7 +39,7 @@ class V1_8Adapter(VersionAdapter):
         self,
         fields: Mapping[str, Any],
         *,
-        dimension: int | None = None,
+        dimension: int | str | None = None,
         existing: ChunkColumn | None = None,
     ) -> ChunkColumn:
         pos = ChunkPos(int(fields.get("x", 0)), int(fields.get("z", 0)))
@@ -56,7 +56,7 @@ class V1_8Adapter(VersionAdapter):
         return existing.with_legacy_update(data)
 
     def decode_bulk_chunks(
-        self, fields: Mapping[str, Any], *, dimension: int | None = None
+        self, fields: Mapping[str, Any], *, dimension: int | str | None = None
     ) -> list[ChunkColumn]:
         del dimension
         sky_light = bool(fields.get("skyLightSent", True))
@@ -148,6 +148,18 @@ class V1_8Adapter(VersionAdapter):
     def login_start_fields(self, username: str, uuid: str | None = None) -> dict[str, object]:
         del uuid  # 1.8 does not carry a UUID in Login Start.
         return {"username": username}
+
+    def settings_fields(self) -> dict[str, object]:
+        return {
+            "locale": "en_US",
+            "viewDistance": 2,
+            "chatFlags": 0,
+            "chatColors": True,
+            "skinParts": 0x7F,
+        }
+
+    def client_command_fields(self, action: str) -> dict[str, object]:
+        return {"payload": action}
 
     # ------------------------------------------------------------------ physics
     def physics_profile(self) -> PhysicsProfile:

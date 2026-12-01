@@ -13,20 +13,28 @@
         "live vanilla 1.8.9 probes recorded in bugs.md"
       ]
     },
-    "1.20.4": {
-      "tier": 3,
+    "1.12.2": {
+      "tier": 2,
       "evidence": [
-        "McData.load('1.20.4') succeeds",
-        "every packet in every state/direction compiles with ProtocolCompiler",
-        "not verified against a server: no configuration adapter yet"
+        "1.12.2 data is vendored and loaded through the combat-family adapter",
+        "legacy chunk sections, block changes, entity positions and login fields are covered by unit tests",
+        "basic play is exercised against the in-process protocol harness; no live 1.12.2 server was available"
+      ]
+    },
+    "1.20.4": {
+      "tier": 2,
+      "evidence": [
+        "1.20.4 data compiles for every state and direction",
+        "configuration-state login, global block states and paletted chunk decoding are covered by unit tests",
+        "basic play is exercised against the in-process protocol harness; no live 1.20.4 server was available"
       ]
     },
     "26.1": {
-      "tier": 3,
+      "tier": 2,
       "evidence": [
-        "McData.load('26.1') succeeds",
-        "every packet in every state/direction compiles with ProtocolCompiler",
-        "not verified against a server: no configuration adapter yet"
+        "26.1 data compiles for every state and direction",
+        "configuration-state login, paletted chunks and the 26.1 fluid-count section header are covered by unit tests",
+        "basic play is exercised against the in-process protocol harness; no live 26.1 server was available"
       ]
     }
   }

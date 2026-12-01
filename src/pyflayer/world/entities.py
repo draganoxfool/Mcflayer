@@ -63,12 +63,13 @@ class Entity:
 class EntityTracker:
     """Owns all entities visible to one bot."""
 
-    __slots__ = ("_by_uuid", "entities", "mc")
+    __slots__ = ("_by_uuid", "entities", "mc", "position_scale")
 
     def __init__(self, mc: McData) -> None:
         self.mc = mc
         self.entities: dict[int, Entity] = {}
         self._by_uuid: dict[str, Entity] = {}
+        self.position_scale = 1.0 / 4096.0 if mc.features.teleport_confirm else POSITION_SCALE
 
     def get(self, entity_id: int) -> Entity | None:
         """Entity by runtime id."""
@@ -138,9 +139,9 @@ class EntityTracker:
         if entity is None:
             return None
         entity.position = Vec3(
-            entity.position.x + dx * POSITION_SCALE,
-            entity.position.y + dy * POSITION_SCALE,
-            entity.position.z + dz * POSITION_SCALE,
+            entity.position.x + dx * self.position_scale,
+            entity.position.y + dy * self.position_scale,
+            entity.position.z + dz * self.position_scale,
         )
         entity.on_ground = on_ground
         return entity

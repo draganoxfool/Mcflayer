@@ -102,11 +102,12 @@ def test_physics_features_come_from_the_vendored_table() -> None:
 
 def test_tiers_are_explicit_and_unknown_versions_unsupported() -> None:
     assert tier_for("1.8.9") == 1
-    assert tier_for("1.20.4") == 3
-    assert tier_for("26.1") == 3
+    assert tier_for("1.12.2") == 2
+    assert tier_for("1.20.4") == 2
+    assert tier_for("26.1") == 2
     assert tier_for("1.99.9") is None
-    assert supported_versions() == ("1.8.9",)
-    assert supported_versions(3) == ("1.8.9", "1.20.4", "26.1")
+    assert supported_versions() == ("1.8.9", "1.12.2", "1.20.4", "26.1")
+    assert supported_versions(3) == ("1.8.9", "1.12.2", "1.20.4", "26.1")
 
 
 def test_v1_8_chunk_adapter_matches_the_native_reader() -> None:
@@ -138,12 +139,6 @@ def test_v1_8_spawn_normalization_matches_the_old_helpers() -> None:
 
 
 def test_missing_family_adapter_fails_loudly() -> None:
-    with pytest.raises(UnsupportedFeatureError) as info:
-        adapter_for(McData.load("1.20.4"))
-    assert info.value.feature == "configuration play adapter"
-    assert info.value.version == "1.20.4"
-    assert info.value.tier == 3
-
     with pytest.raises(UnsupportedFeatureError) as base:
         VersionAdapter(McData.load("1.20.4")).decode_chunk({})
     assert base.value.feature == "chunk decoding"
@@ -154,14 +149,12 @@ def test_resolve_server_status_supported_and_unsupported() -> None:
     supported = resolve_server_status(SimpleNamespace(protocol=47, version_name="1.8.9"))
     assert supported.display_name == "1.8.9"
 
+    modern = resolve_server_status(SimpleNamespace(protocol=765, version_name="1.20.4"))
+    assert modern.display_name == "1.20.4"
+
     with pytest.raises(UnsupportedVersion) as unknown:
         resolve_server_status(SimpleNamespace(protocol=999999, version_name="future"))
-    assert unknown.value.fields["supported"] == ("1.8.9",)
-
-    with pytest.raises(UnsupportedVersion) as no_adapter:
-        resolve_server_status(SimpleNamespace(protocol=765, version_name="1.20.4"))
-    assert no_adapter.value.fields["reported_protocol"] == 765
-    assert no_adapter.value.fields["supported"] == ("1.8.9",)
+    assert unknown.value.fields["supported"] == ("1.8.9", "1.12.2", "1.20.4", "26.1")
 
 
 def test_bot_exposes_features_and_tier_metadata() -> None:
@@ -188,12 +181,12 @@ async def test_bot_auto_detects_version_from_status_ping() -> None:
 
 
 async def test_bot_auto_rejects_unsupported_server_version() -> None:
-    async with FakeServer(status_version="1.20.4", status_protocol=765) as server:
+    async with FakeServer(status_version="future", status_protocol=999999) as server:
         bot = Bot("Steve", host="127.0.0.1", port=server.port, version="auto", use_srv=False)
         with pytest.raises(UnsupportedVersion) as info:
             await bot.connect()
-        assert info.value.fields["reported_version"] == "1.20.4"
-        assert info.value.fields["supported"] == ("1.8.9",)
+        assert info.value.fields["reported_version"] == "future"
+        assert info.value.fields["supported"] == ("1.8.9", "1.12.2", "1.20.4", "26.1")
         assert not bot.connected
 
 

@@ -4,14 +4,14 @@
 
 ### Asyncio library for Minecraft Java Edition bots
 
-mcflayer provides protocol, world, physics, action, command, and multi-bot APIs. Its documented
-reference target is Minecraft 1.8.9 (protocol 47); this does not imply support for every protocol
-version represented in the vendored data.
+mcflayer provides protocol, world, physics, action, command, and multi-bot APIs. 1.8.9 is the
+Tier 1 reference target; 1.12.2, 1.20.4 and 26.1 are wired Tier 2 families covered by the
+in-process harness. Live-server and anti-cheat guarantees remain deployment-specific.
 
 [![PyPI](https://img.shields.io/badge/pypi-mcflayer-blue?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/mcflayer/)
 [![Python](https://img.shields.io/badge/python-3.11+-yellow?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Minecraft](https://img.shields.io/badge/minecraft-1.8.9-green?style=for-the-badge)](#)
-[![Protocol](https://img.shields.io/badge/protocol-47-orange?style=for-the-badge)](#)
+[![Minecraft](https://img.shields.io/badge/minecraft-1.8.9_|_1.12.2_|_1.20.4_|_26.1-green?style=for-the-badge)](#)
+[![Protocol](https://img.shields.io/badge/protocol-47_|_340_|_765_|_775-orange?style=for-the-badge)](#)
 [![Docs](https://img.shields.io/badge/docs-MkDocs_Material-purple?style=for-the-badge)](#documentation)
 
 Install the `mcflayer` distribution and import `pyflayer`.
@@ -36,7 +36,16 @@ Install the `mcflayer` distribution and import `pyflayer`.
 ## 🗺️ Roadmap
 
 Reference target: **Minecraft 1.8.9 / protocol 47**. The vendored `minecraft-data` files are a
-subset and do not, by themselves, indicate protocol or feature support.
+subset and do not, by themselves, indicate protocol or feature support. The current matrix is:
+
+| Version | Tier | Status |
+|---|---:|---|
+| 1.8.9 | 1 | Full Bot API, live-verified reference |
+| 1.12.2 | 2 | Combat adapter, in-process login/configuration tests |
+| 1.20.4 | 2 | Configuration adapter, in-process login/configuration tests |
+| 26.1 | 2 | 26.x adapter, fluid-count chunks, in-process tests |
+
+See [the support matrix](docs/versions/support-matrix.md) for the exact evidence and open gates.
 
 | Milestone | Scope | Status |
 |:---:|---|:---:|

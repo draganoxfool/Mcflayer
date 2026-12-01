@@ -22,14 +22,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, NoReturn
+from typing import TYPE_CHECKING, Any, NoReturn
 
 from pyflayer.data.loader import McData
 from pyflayer.data.versions import Version
 from pyflayer.errors import UnsupportedFeatureError
 from pyflayer.models.vec3 import BlockPos, ChunkPos, Vec3
-from pyflayer.world.block import BlockState
-from pyflayer.world.chunk import ChunkColumn
+
+if TYPE_CHECKING:
+    from pyflayer.world.block import BlockState
+    from pyflayer.world.chunk import ChunkColumn
 
 __all__ = ["BlockChange", "PhysicsProfile", "VersionAdapter"]
 
@@ -69,6 +71,8 @@ class PhysicsProfile:
     air_acceleration: float = 0.02
     sprint_multiplier: float = 1.3
     sneak_multiplier: float = 0.3
+    liquid_gravity: float = 0.02
+    ladder_jump: bool = False
     feature_names: tuple[str, ...] = field(default_factory=tuple)
 
 
@@ -96,14 +100,14 @@ class VersionAdapter:
         self,
         fields: Mapping[str, Any],
         *,
-        dimension: int | None = None,
+        dimension: int | str | None = None,
         existing: ChunkColumn | None = None,
     ) -> ChunkColumn:
         """Decode one chunk packet into a column."""
         self._unsupported("chunk decoding")
 
     def decode_bulk_chunks(
-        self, fields: Mapping[str, Any], *, dimension: int | None = None
+        self, fields: Mapping[str, Any], *, dimension: int | str | None = None
     ) -> list[ChunkColumn]:
         """Decode a bulk chunk packet into columns."""
         self._unsupported("bulk chunk decoding")
@@ -145,6 +149,14 @@ class VersionAdapter:
     def login_start_fields(self, username: str, uuid: str | None = None) -> dict[str, object]:
         """Serverbound login-start fields."""
         self._unsupported("login start")
+
+    def settings_fields(self) -> dict[str, object]:
+        """Serverbound client-settings fields (configuration or play)."""
+        self._unsupported("client settings")
+
+    def client_command_fields(self, action: str) -> dict[str, object]:
+        """Serverbound client-command fields for an action name (``perform_respawn``)."""
+        self._unsupported("client command")
 
     # ------------------------------------------------------------------ physics
     def physics_profile(self) -> PhysicsProfile:

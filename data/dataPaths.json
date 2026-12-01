@@ -1,5 +1,27 @@
 {
   "pc": {
+    "1.12.2": {
+      "biomes": "pc/1.12",
+      "blockCollisionShapes": "pc/1.12",
+      "blocks": "pc/1.12",
+      "effects": "pc/1.12",
+      "entities": "pc/1.12",
+      "foods": "pc/1.12",
+      "items": "pc/1.12",
+      "protocol": "pc/1.12.2",
+      "version": "pc/1.12.2"
+    },
+    "1.20.4": {
+      "biomes": "pc/1.20.4",
+      "blockCollisionShapes": "pc/1.20.4",
+      "blocks": "pc/1.20.4",
+      "effects": "pc/1.20.4",
+      "entities": "pc/1.20.4",
+      "foods": "pc/1.20.4",
+      "items": "pc/1.20.4",
+      "protocol": "pc/1.20.4",
+      "version": "pc/1.20.4"
+    },
     "1.8": {
       "attributes": "pc/1.8",
       "biomes": "pc/1.8",
@@ -22,25 +44,14 @@
       "version": "pc/1.8",
       "windows": "pc/1.8"
     },
-    "1.20.4": {
-      "blocks": "pc/1.20.4",
-      "items": "pc/1.20.4",
-      "entities": "pc/1.20.4",
-      "biomes": "pc/1.20.4",
-      "effects": "pc/1.20.4",
-      "foods": "pc/1.20.4",
-      "blockCollisionShapes": "pc/1.20.4",
-      "protocol": "pc/1.20.4",
-      "version": "pc/1.20.4"
-    },
     "26.1": {
-      "blocks": "pc/26.1",
-      "items": "pc/26.1",
-      "entities": "pc/26.1",
       "biomes": "pc/26.1",
-      "effects": "pc/26.1",
-      "foods": "pc/26.1",
       "blockCollisionShapes": "pc/26.1",
+      "blocks": "pc/26.1",
+      "effects": "pc/26.1",
+      "entities": "pc/26.1",
+      "foods": "pc/26.1",
+      "items": "pc/26.1",
       "protocol": "pc/26.1",
       "version": "pc/26.1"
     }

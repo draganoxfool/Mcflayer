@@ -39,7 +39,7 @@ class BotMetrics:
     dead: bool
     health: float
     food: int
-    dimension: int | None
+    dimension: int | str | None
     position: tuple[float, float, float] | None
     tick_group: int
     role: str | None = None

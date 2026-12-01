@@ -11,15 +11,21 @@ from pyflayer.data.loader import McData
 from pyflayer.data.versions import Version
 from pyflayer.errors import UnsupportedFeatureError, UnsupportedVersion
 from pyflayer.versions.base import BlockChange, PhysicsProfile, VersionAdapter
+from pyflayer.versions.modern import ModernAdapter, V1_20_4Adapter, V26_1Adapter
 from pyflayer.versions.tiers import Tier, require_tier, supported_versions, tier_for
 from pyflayer.versions.v1_8 import V1_8Adapter
+from pyflayer.versions.v1_12 import V1_12Adapter
 
 __all__ = [
     "ADAPTERS",
     "BlockChange",
+    "ModernAdapter",
     "PhysicsProfile",
     "Tier",
     "V1_8Adapter",
+    "V1_12Adapter",
+    "V1_20_4Adapter",
+    "V26_1Adapter",
     "VersionAdapter",
     "adapter_for",
     "require_tier",
@@ -31,6 +37,9 @@ __all__ = [
 #: Protocol family -> adapter class. Adding a version starts by adding its family here.
 ADAPTERS: dict[str, type[VersionAdapter]] = {
     "legacy": V1_8Adapter,
+    "combat": V1_12Adapter,
+    "configuration": V1_20_4Adapter,
+    "26": V26_1Adapter,
 }
 
 

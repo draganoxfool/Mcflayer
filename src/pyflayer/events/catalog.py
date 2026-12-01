@@ -77,7 +77,7 @@ class JoinEvent(Event):
 
     entity_id: int
     game_mode: int
-    dimension: int
+    dimension: int | str
     difficulty: int
     max_players: int
     level_type: str
@@ -96,7 +96,7 @@ class SpawnEvent(Event):
 class RespawnEvent(Event):
     """Respawn packet received from the server."""
 
-    dimension: int
+    dimension: int | str
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,8 +227,8 @@ class InventoryChangedEvent(Event):
 class DimensionChangeEvent(Event):
     """The bot switched dimension on respawn."""
 
-    dimension: int
-    previous: int | None = None
+    dimension: int | str
+    previous: int | str | None = None
 
 
 @dataclass(frozen=True, slots=True)

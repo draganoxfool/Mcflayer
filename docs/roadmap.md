@@ -12,8 +12,9 @@ description: What is implemented, what is verified, and which live gates remain 
 
 ## Reference target
 
-**Minecraft 1.8.9 / protocol 47.** Data for other versions may be vendored, but that does not mean the
-handlers, physics or tests verify them. Treat 1.8.9 as the only supported behaviour.
+**Minecraft 1.8.9 / protocol 47** is the Tier 1 reference. 1.12.2, 1.20.4 and 26.1 are wired
+Tier 2 families with in-process coverage. Live-server, anti-cheat and long-running soak gates are
+still environment-dependent; see the [support matrix](versions/support-matrix.md).
 
 ## Status
 
@@ -35,7 +36,8 @@ These are explicitly **not** verified by this repository's automated tests:
    quickly" warnings and no setbacks.
 2. **50-bot Paper soak.** Sustained multi-bot load, resource benchmarks and tick-budget behaviour.
 3. **50k-node pathfinding performance.** Search time and memory at the upper node budget.
-4. **Additional protocol versions.** Only 1.8.9 is a verified target.
+4. **Additional protocol versions.** 1.12.2, 1.20.4 and 26.1 are wired and covered by the
+   in-process harness, but not yet live-verified on real servers or anti-cheat.
 
 If your deployment depends on one of these, measure it in your environment before relying on it.
 

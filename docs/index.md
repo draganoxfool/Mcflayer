@@ -8,9 +8,9 @@ mcflayer is an asyncio library for writing Minecraft Java Edition bots in Python
 Minecraft protocol directly, keeps a live copy of the world, simulates player physics, walks paths,
 runs scheduled actions, handles chat commands, and can coordinate many bots on one server.
 
-The documented reference target is **Minecraft Java Edition 1.8.9 (protocol 47)**. Version-gated
-features exist for newer data, but only 1.8.9 is verified end to end. Treat anything else as
-experimental.
+The documented reference target is **Minecraft Java Edition 1.8.9 (protocol 47)**. 1.12.2, 1.20.4
+and 26.1 are also wired and covered by the in-process harness, but they do not yet have a live-server
+or anti-cheat guarantee. See the [support matrix](versions/support-matrix.md).
 
 !!! note "Two names"
     The PyPI distribution is **`mcflayer`**. The import package is **`pyflayer`**, so all Python
@@ -97,8 +97,10 @@ Full options, including a virtual environment and the documentation dependencies
 - **Environment-dependent:** a live soak against a vanilla/Paper server with anti-cheat enabled,
   and a long multi-bot soak. These are validation gates, not shipped guarantees. See
   [Roadmap](roadmap.md).
-- **Not supported:** newer Minecraft protocols as a first-class target, Bedrock, and
-  discord.py features such as interactions, slash commands, views and guild permissions.
+- **Tier 2, not live-verified:** 1.12.2, 1.20.4 and 26.1. They are supported targets for basic
+  login/play, but real-server and anti-cheat validation is still open.
+- **Not supported:** Bedrock, pre-1.7 protocols, snapshots, and discord.py features such as
+  interactions, slash commands, views and guild permissions.
 
 ## Next steps
 

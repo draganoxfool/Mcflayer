@@ -58,7 +58,7 @@ class ChunkSection:
         if old == state_id:
             return self
         blocks = self.blocks.with_set(index, state_id)
-        delta = (1 if (state_id >> 4) else 0) - (1 if (old >> 4) else 0)
+        delta = int(state_id != 0) - int(old != 0)
         return ChunkSection(blocks, self.non_air + delta, self.block_light, self.sky_light)
 
     def states(self) -> np.ndarray:

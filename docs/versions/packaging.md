@@ -29,10 +29,10 @@ python -m pyflayer data list
 
 ```text
 VERSION  PROTOCOL TIER STATUS   LOCATION
-1.12.2        340    - missing
-1.20.4        765   T3 missing
+1.12.2        340   T2 missing
+1.20.4        765   T2 missing
 1.8.9          47   T1 bundled  /.../pyflayer/_data
-26.1          775   T3 missing
+26.1          775   T2 missing
 ```
 
 Fetch a pinned version:
@@ -115,7 +115,7 @@ current tier assignments.
 
 ## What this does not claim
 
-Bundling or fetching a version's data does **not** make the Bot API work for it. A fetched
-version still needs a family adapter, generated codecs, integration fixtures and a tier
-assignment. Today only 1.8.9 is Tier 1; 1.20.4 and 26.1 are Tier 3 (data and codecs, not
-verified live). See the research notes for the current matrix and gaps.
+Bundling or fetching a version's data does **not** by itself make the Bot API work for it. A
+version needs a family adapter and test coverage. 1.8.9 is Tier 1; 1.12.2, 1.20.4 and 26.1 are
+Tier 2 (wired and in-process tested, not live-verified). See the
+[support matrix](support-matrix.md) for evidence and open gates.
