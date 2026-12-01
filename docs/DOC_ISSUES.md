@@ -78,7 +78,7 @@ the docs now describe honestly but that maintainers may want to fix.
 
 - **Docs said:** passing `command_prefix=` raises `TypeError`.
 - **Source does:** it raises `CommandPrefixError` (a command-layer error).
-- **Location:** historical `docs/ARCHITECTURE.md` (now under `legacy-docs/`).
+- **Location:** historical `docs/ARCHITECTURE.md` (removed; see git history).
 - **Action:** new docs use `CommandPrefixError`.
 
 ### 7. `ChunkUnloadEvent` docs implied dispatch
