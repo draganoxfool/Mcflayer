@@ -415,6 +415,122 @@ bot = Bot("Steve", host="127.0.0.1", clock=clock)
 `FakeClock.advance(seconds)` wakes sleepers; `await clock.advance_async(seconds)` also lets awakened
 tasks run before returning.
 
+## Keep a bot alive on an idle-kick server
+
+```python
+from pyflayer.automation import AntiAFK
+
+afk = AntiAFK(bot, interval=45.0, actions=("look", "jump"))
+afk.start()
+await bot.run()
+```
+
+`AntiAFK` submits idle-priority actions, so it skips a jiggle while mining or combat owns the
+controls. Call `await afk.stop()` in cleanup, or use `async with`.
+
+## Answer a welcome or captcha message
+
+```python
+from pyflayer.automation import ChatAutomation
+
+chat = ChatAutomation(bot)
+chat.start()
+
+@chat.on(r"welcome,? (?P<name>\w+)")
+async def welcome(event, match):
+    await bot.chat(f"hi {match['name']}")
+
+@chat.on(r"captcha[:\s]+(?P<code>\w+)", once=True)
+async def captcha(event, match):
+    await bot.chat(match["code"])
+```
+
+`once=True` removes the rule after its first match; `cooldown=10.0` rate-limits repeated notices.
+
+## Wait for a specific server message
+
+```python
+from pyflayer.automation import ChatAutomation
+
+chat = ChatAutomation(bot)
+chat.start()
+match = await chat.wait_for_match(r"connected to (?P<server>\w+)", timeout=30.0)
+print("joined", match["server"])
+```
+
+## Mine nearby ores
+
+```python
+from pyflayer.automation import Gatherer
+
+result = await Gatherer(
+    bot,
+    targets=("coal_ore", "iron_ore", "diamond_ore"),
+    radius=32.0,
+    max_blocks=32,
+).run()
+print(result.count, result.stopped)
+```
+
+Check `result.skipped` for targets that could not be reached. The gatherer stops on death,
+disconnect, the block limit, or when no targets remain.
+
+## Farm nearby mobs
+
+```python
+from pyflayer.automation import MobFarmer
+
+result = await MobFarmer(
+    bot,
+    mobs=("zombie", "skeleton", "spider"),
+    radius=16.0,
+    max_kills=20,
+    requip="iron_sword",
+).run()
+print(result.kills, result.attacks, result.stopped)
+```
+
+Players are ignored unless you pass `allow_players=True`. Add eating or fleeing in a command that
+can preempt the farmer.
+
+## Join a proxy server and survive a queue
+
+```python
+from pyflayer.automation import LobbyNavigator
+
+nav = LobbyNavigator(
+    bot,
+    server_command="/server {server}",
+    enqueue_command="/queue",
+    timeout=90.0,
+)
+result = await nav.join("skyblock")
+if not result.joined:
+    print(result.reason, result.messages)
+```
+
+`reason` is `"ready"`, `"timeout"` or `"disconnected"`. Chat-based selectors only; a GUI compass
+selector needs a custom flow.
+
+## Combine helpers with commands
+
+```python
+from pyflayer.automation import Gatherer
+from pyflayer.ext import commands
+
+app = commands.Bot("Steve", host="127.0.0.1", prefix="!")
+
+@app.command()
+async def mine(ctx: commands.Context) -> None:
+    result = await Gatherer(ctx.bot, targets="iron_ore", max_blocks=8).run()
+    await ctx.reply(f"mined {result.count}")
+
+@app.command()
+async def stop(ctx: commands.Context) -> None:
+    ctx.bot.actions.stop()
+    await ctx.reply("stopped")
+```
+
 ## Runnable examples in the repository
 
 Every example below lives in `examples/`, compiles under `python -m compileall examples`, and runs
@@ -430,6 +546,8 @@ against a server (or offline tooling) with the documented arguments.
 | `examples/physics_demo.py` | Deterministic physics trajectory. |
 | `examples/commands_demo.py` | Commands and cogs without a server. |
 | `examples/swarm_miners.py` | Cluster setup and per-bot roles. |
+| `examples/server_bot.py` | Anti-AFK plus regex chat automation. |
+| `examples/gather_demo.py` | Waiting for spawn, then mining with `Gatherer`. |
 | `examples/pika_bedwars.py` | A fuller command bot on a public server. |
 
 ```bash
