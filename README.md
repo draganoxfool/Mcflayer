@@ -61,6 +61,17 @@ The PyPI distribution is **`mcflayer`**; the import package is **`pyflayer`**:
 > import pyflayer
 > ```
 
+The wheel bundles the 1.8.9 dataset, so the Quick Start is offline. Other pinned versions are
+fetched with integrity checks:
+
+```bash
+python -m pyflayer data list
+python -m pyflayer data fetch 1.20.4
+# then set PYFLAYER_DATA_DIR to the path printed by the command
+```
+
+See [Packaging and version data](docs/versions/packaging.md) for the cache and lockfile rules.
+
 ---
 
 ## ⚡ Quick Start
@@ -87,7 +98,7 @@ pytest
 
 ```
 src/pyflayer/   🧠 library code (src layout, fully typed)
-data/pc/1.8/    📚 vendored subset of PrismarineJS/minecraft-data (MIT)
+data/pc/         📚 versioned subsets of PrismarineJS/minecraft-data (MIT; see dataPaths.json)
 tests/          🧪 unit, golden and loopback tests
 docs/           📖 MkDocs site: architecture, roadmap, prompts, modules, sessions, tasks
 examples/       🎯 runnable demos, including M4 physics, M5 commands and M7 swarm

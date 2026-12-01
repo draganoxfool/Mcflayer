@@ -17,7 +17,7 @@ description: Install mcflayer, create a virtual environment, and verify the impo
 |---|---|
 | Python | 3.11 or newer (the test suite is run on 3.14) |
 | Operating system | Any platform supported by asyncio and `cryptography` |
-| Minecraft target | Java Edition 1.8.9, protocol 47 |
+| Minecraft target | Java Edition 1.8.9 (protocol 47) is bundled; other pinned versions can be fetched |
 | Required runtime packages | `numpy`, `msgspec`, `cryptography`, `httpx`, `dnspython` |
 
 mcflayer installs its hard dependencies automatically. There are no optional extras required for a
@@ -93,6 +93,26 @@ print(mc.version.protocol)            # 47
 print(mc.blocks.get("stone").id)      # 1
 ```
 
+## Fetch another Minecraft version
+
+The wheel bundles the 1.8.9 dataset. Other versions are downloaded from the
+`minecraft-data` commit pinned in `data/versions.lock`, with SHA-256 and size checks:
+
+```bash
+python -m pyflayer data list
+python -m pyflayer data fetch 1.20.4
+```
+
+Copy the printed path into `PYFLAYER_DATA_DIR` before loading that version:
+
+```bash
+export PYFLAYER_DATA_DIR="$HOME/.cache/pyflayer/minecraft-data/00cce56d0312"
+```
+
+Use `PYFLAYER_CACHE_DIR` to put the cache somewhere else. A fetched version is data, not a
+support claim: only 1.8.9 currently has a complete adapter and Tier 1 evidence. See
+[Packaging and version data](versions/packaging.md).
+
 ## Install the documentation toolchain
 
 The docs are built with MkDocs Material and mkdocstrings. These are not runtime dependencies.
@@ -111,7 +131,7 @@ mkdocs build --strict # fail on broken links or missing pages
 |---|---|---|
 | `ModuleNotFoundError: No module named 'pyflayer'` | Installed the distribution under the wrong interpreter, or forgot to activate the venv. | Activate the venv, then `pip install mcflayer`. |
 | `ModuleNotFoundError: No module named 'mcflayer'` | You imported the distribution name. | Import `pyflayer`, not `mcflayer`. |
-| `UnsupportedVersion` at runtime | You requested a version with no bundled data. | Use `version="1.8.9"`; see [Data and versions](reference/api/data.md). |
+| `UnsupportedVersion` at runtime | You requested a version with no bundled data. | Use `version="1.8.9"`, or run `python -m pyflayer data list` and `data fetch <version>`; see [Packaging and version data](versions/packaging.md). |
 | `cryptography` fails to build | No wheel for your platform/Python. | Upgrade pip, or use a supported Python version. |
 | Docs build warns about a missing page | A nav entry or link points at a file that does not exist. | Fix the path; `mkdocs build --strict` reports the exact file. |
 

@@ -194,10 +194,41 @@ Methods: `from_json`, `shape_id(name, metadata=0)`, `boxes_for(name, metadata=0)
 `protocol.json` with `from_json`, `types(state, direction)`, `packet_type(...)` and
 `directions(state)`.
 
+## Fetching version data
+
+`DataFetcher` installs a version pinned in `data/versions.lock` into a commit-specific cache.
+It is what `python -m pyflayer data fetch` uses.
+
+```python
+from pyflayer.data import DataFetcher
+
+fetcher = DataFetcher.from_default()
+print([row.name for row in fetcher.list_versions()])
+result = fetcher.fetch("1.20.4")   # uses the network the first time
+print(result.data_dir, result.downloaded, result.reused)
+```
+
+| Member | Summary |
+|---|---|
+| `DataFetcher.from_default(...)` | Load the packaged lock and use the platform cache. |
+| `fetch(version)` | Verify or download one locked version; returns a `FetchResult`. |
+| `fetch_all()` | Fetch every version in the lockfile. |
+| `list_versions()` | Rows with name, protocol, tier, status and path. |
+| `DataLock`, `LockedFile`, `LockedVersion` | Validated lockfile model. |
+| `load_lock(path=None)`, `parse_lock(raw)` | Read or validate a lockfile. |
+
+`fetch` raises `DataError` for a version that is not pinned, a network failure, or a size or
+SHA-256 mismatch. It never writes an unverified payload. Use the returned `data_dir` (or the
+`PYFLAYER_DATA_DIR` printed by the CLI) to load it.
+
 ## Data directory
 
-`default_data_dir()` returns the first existing data directory, preferring the
-`PYFLAYER_DATA_DIR` environment variable.
+`default_data_dir()` returns `PYFLAYER_DATA_DIR` when set, otherwise the bundled
+data directory. `bundled_data_dir()` always returns the read-only shipped data, ignoring the
+environment. `default_cache_dir()` resolves `PYFLAYER_CACHE_DIR` or the platform cache.
+
+See [Packaging and version data](../../versions/packaging.md) for the install workflow and the
+integrity model.
 
 ## Exhaustive reference
 
@@ -214,6 +245,10 @@ Methods: `from_json`, `shape_id(name, metadata=0)`, `boxes_for(name, metadata=0)
 ::: pyflayer.data.schema
 
 ::: pyflayer.data.paths
+
+::: pyflayer.data.fetch
+
+::: pyflayer.data_cli
 
 ::: pyflayer.versions.base
 

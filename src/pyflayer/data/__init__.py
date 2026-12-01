@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from pyflayer.data.features import Features
+from pyflayer.data.fetch import DataFetcher, DataLock, LockedFile, LockedVersion, load_lock
 from pyflayer.data.loader import McData, ProtocolSchema, default_data_dir
+from pyflayer.data.paths import bundled_data_dir, default_cache_dir
 from pyflayer.data.registries import (
     Biome,
     BiomeRegistry,
@@ -35,6 +37,8 @@ __all__ = [
     "BiomeRegistry",
     "Block",
     "BlockRegistry",
+    "DataFetcher",
+    "DataLock",
     "Effect",
     "EffectRegistry",
     "Entity",
@@ -44,6 +48,8 @@ __all__ = [
     "FoodRegistry",
     "Item",
     "ItemRegistry",
+    "LockedFile",
+    "LockedVersion",
     "McData",
     "ProtocolSchema",
     "Registry",
@@ -51,8 +57,11 @@ __all__ = [
     "Version",
     "VersionInfo",
     "available_versions",
+    "bundled_data_dir",
+    "default_cache_dir",
     "default_data_dir",
     "family_for_protocol",
+    "load_lock",
     "protocol_for",
     "version_for_protocol",
     "version_key",

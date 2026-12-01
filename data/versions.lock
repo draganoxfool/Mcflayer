@@ -1,0 +1,211 @@
+{
+  "commit": "00cce56d0312a2d2d667a1a276e0a445fadc382c",
+  "schema": 1,
+  "source": "https://raw.githubusercontent.com/PrismarineJS/minecraft-data/00cce56d0312a2d2d667a1a276e0a445fadc382c/data",
+  "versions": {
+    "1.12.2": {
+      "files": {
+        "biomes": {
+          "path": "pc/1.12/biomes.json",
+          "sha256": "4f2d115963d3157fd44638ae88d873b9133dcfa6ebb9994507ee53e9c5eae3d4",
+          "size": 17138
+        },
+        "blockCollisionShapes": {
+          "path": "pc/1.12/blockCollisionShapes.json",
+          "sha256": "dde7975ac91d071795bd82c557467b162ce1780167440a0f2a49c4861b872939",
+          "size": 10696
+        },
+        "blocks": {
+          "path": "pc/1.12/blocks.json",
+          "sha256": "9a23d082284b0243c96d1467cbe8cbca8dead11df1145f82148ae0580f82a659",
+          "size": 249280
+        },
+        "effects": {
+          "path": "pc/1.12/effects.json",
+          "sha256": "9c065a4bdfd1d1f3ac06b14a2cca7d4dcacf1af1e1e638de6f811b1e40ac2c94",
+          "size": 2672
+        },
+        "entities": {
+          "path": "pc/1.12/entities.json",
+          "sha256": "aaa21a6072a6a058aff18ccf7d288668a0abd86c3c206ab5e115370867af778c",
+          "size": 21101
+        },
+        "foods": {
+          "path": "pc/1.12/foods.json",
+          "sha256": "bf23e8201ea81aa8c61b3f336a0fbc9b1fa18e0a8c5ae772b5dd9f6fca3b6bf2",
+          "size": 7485
+        },
+        "items": {
+          "path": "pc/1.12/items.json",
+          "sha256": "848f590ba8d981b7e310d6b4aca3dd30787e73bce8ebb8ab57fa14971f559da6",
+          "size": 56745
+        },
+        "protocol": {
+          "path": "pc/1.12.2/protocol.json",
+          "sha256": "2dad4c918f6bd4492bfa8159b4db6ffbbf8f088b628258f03d437b0c0b760af9",
+          "size": 104045
+        },
+        "version": {
+          "path": "pc/1.12.2/version.json",
+          "sha256": "a6e9bcb426134c7d044f6e59cb5ba6f1c188f877582ad231fb54a22e7ae4e0c3",
+          "size": 78
+        }
+      },
+      "name": "1.12.2",
+      "protocol": 340
+    },
+    "1.20.4": {
+      "files": {
+        "biomes": {
+          "path": "pc/1.20.2/biomes.json",
+          "sha256": "ff5c83d782c6fa8398c597ea685218304f9c138f1758f31fe30cd666ddc29b5c",
+          "size": 13912
+        },
+        "blockCollisionShapes": {
+          "path": "pc/1.20.3/blockCollisionShapes.json",
+          "sha256": "80cf19e5eea8302dd0aaa80f52b2280841d0f0b35d3c7986988f9dac9ca65058",
+          "size": 1686821
+        },
+        "blocks": {
+          "path": "pc/1.20.4/blocks.json",
+          "sha256": "296cd22e233e376c3af220b3bd95c0ea4df74ee33ed78072b38a2b99415730b1",
+          "size": 757006
+        },
+        "effects": {
+          "path": "pc/1.20.2/effects.json",
+          "sha256": "e9372d61425b6e958edd214b2add0a6000b58b30638dca985eb7ac4cc11c2b59",
+          "size": 3296
+        },
+        "entities": {
+          "path": "pc/1.20.3/entities.json",
+          "sha256": "4f08a3cd905c422903aa01381f2ed17aa614ec310f622fa97f2518e5f981f2ee",
+          "size": 70090
+        },
+        "foods": {
+          "path": "pc/1.20.3/foods.json",
+          "sha256": "347facc0b1b9e2f194e3b9d0bf3215290009c269aca384409d851d8e7483d9ad",
+          "size": 8420
+        },
+        "items": {
+          "path": "pc/1.20.3/items.json",
+          "sha256": "e871a6ffff0cbbf23f7c05d404dd988d7119e43d8321be7cce537bd519ab98ca",
+          "size": 161197
+        },
+        "protocol": {
+          "path": "pc/1.20.3/protocol.json",
+          "sha256": "ea8e6d9712cd0d8122c7830a6bd23f91251b4cd5c4526486a0ac4c7f7784ed52",
+          "size": 197994
+        },
+        "version": {
+          "path": "pc/1.20.4/version.json",
+          "sha256": "6633313f44fffba6988d9580db24822879eb89904f9b8d9bc513b2137a3406c9",
+          "size": 85
+        }
+      },
+      "name": "1.20.4",
+      "protocol": 765
+    },
+    "1.8": {
+      "files": {
+        "biomes": {
+          "path": "pc/1.8/biomes.json",
+          "sha256": "1430408393a77bd82bf07f9015d686281e396888aea923a84a6e7534b59f203d",
+          "size": 18018
+        },
+        "blockCollisionShapes": {
+          "path": "pc/1.8/blockCollisionShapes.json",
+          "sha256": "b345dfaac91c3c0d5f6b4a748a85790fbb4b26260b7eb9190332f44c8de6a65f",
+          "size": 9080
+        },
+        "blocks": {
+          "path": "pc/1.8/blocks.json",
+          "sha256": "efc19622bb57292685d199bb341cae8c6bf82f1c700b157755c4a4edf9202aa0",
+          "size": 101825
+        },
+        "effects": {
+          "path": "pc/1.8/effects.json",
+          "sha256": "852a195f2e706068bf9c663ecf46c6076f17bd8c11edb977e5ec894669753fc3",
+          "size": 2294
+        },
+        "entities": {
+          "path": "pc/1.8/entities.json",
+          "sha256": "beb35bc8b11597f83fe75c474d594fd36be3b25fc39a5460a4218006c6adc62e",
+          "size": 10982
+        },
+        "foods": {
+          "path": "pc/1.8/foods.json",
+          "sha256": "6127b1ba58abc30049b5625cf7a67903bf0a002641b9503226e2489f00c4c70f",
+          "size": 6248
+        },
+        "items": {
+          "path": "pc/1.8/items.json",
+          "sha256": "a4efc1a0044cfa1996507502cfde5e60a330e2a6f97b7d8d65268819788ecd48",
+          "size": 68083
+        },
+        "protocol": {
+          "path": "pc/1.8/protocol.json",
+          "sha256": "d6e265a5dcecde8e8e01d485a98f2c365118bbe00fc6575504fed0f9d01a328f",
+          "size": 86094
+        },
+        "version": {
+          "path": "pc/1.8/version.json",
+          "sha256": "0c9b87109c740d355971fa1a0b0ba56696a2883b1141e4e1661fb0abd43057ec",
+          "size": 72
+        }
+      },
+      "name": "1.8.9",
+      "protocol": 47
+    },
+    "26.1": {
+      "files": {
+        "biomes": {
+          "path": "pc/26.1/biomes.json",
+          "sha256": "c6595f644cd605f720fce3046c531b3e4a41761c27c2aec362f796e5074f78f3",
+          "size": 14099
+        },
+        "blockCollisionShapes": {
+          "path": "pc/26.1/blockCollisionShapes.json",
+          "sha256": "cf43f91636ace49e6a4ead1e96b1b9246291294949fa052fe14fb5ad022393bf",
+          "size": 1800401
+        },
+        "blocks": {
+          "path": "pc/26.1/blocks.json",
+          "sha256": "573e172619f3c1ca64e15d07799ab646e1fd9ad19d759d9ceca65ac4fc7440a9",
+          "size": 860277
+        },
+        "effects": {
+          "path": "pc/26.1/effects.json",
+          "sha256": "4b9af382491bd06aedc5c9ad33ee5f3a57d47aa5b021e83292ab584efedc8e8c",
+          "size": 3999
+        },
+        "entities": {
+          "path": "pc/26.1/entities.json",
+          "sha256": "e65d88a15fac5fc090cb2555c8cddaa80d9daf8c554d252680cec60a1d6eefc3",
+          "size": 88062
+        },
+        "foods": {
+          "path": "pc/26.1/foods.json",
+          "sha256": "aa4c6b200bec65563fb3759b4c2830a35fcd40d281bf967d257f661042511a30",
+          "size": 9311
+        },
+        "items": {
+          "path": "pc/26.1/items.json",
+          "sha256": "0d085dbf8a6fa129b94f696b77286d65ce7b04476eab398492558ab03cc1c45e",
+          "size": 189396
+        },
+        "protocol": {
+          "path": "pc/26.1/protocol.json",
+          "sha256": "0bb4f020fa45cc6629748f09546ec2bfd645f1843cccac9da2cab9d0539ab7e3",
+          "size": 337869
+        },
+        "version": {
+          "path": "pc/26.1/version.json",
+          "sha256": "cced5b9e15eaa84c15b229fe7d861894dc29ec21210a03ff3a1ba4da606dee10",
+          "size": 104
+        }
+      },
+      "name": "26.1",
+      "protocol": 775
+    }
+  }
+}

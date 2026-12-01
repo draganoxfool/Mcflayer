@@ -32,13 +32,14 @@ dev = [
 [project.scripts]
 pyflayer-status = "pyflayer.protocol.status:main"
 pyflayer-connect = "pyflayer.cli:main"
+pyflayer-data = "pyflayer.data_cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyflayer"]
 
-# Ship the vendored minecraft-data subset inside the wheel; default_data_dir() looks here.
-[tool.hatch.build.targets.wheel.force-include]
-"data" = "pyflayer/_data"
+# Ship only the Tier 1 1.8.9 dataset; tools/hatch_build.py stages pyflayer/_data.
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "tools/hatch_build.py"
 
 [tool.hatch.build.targets.sdist]
 include = [

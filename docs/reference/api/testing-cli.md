@@ -118,6 +118,23 @@ bot = Bot("Steve", host="127.0.0.1", clock=clock)
 # Deterministic timeouts now follow clock.advance().
 ```
 
+## CLI: version data
+
+`python -m pyflayer data` lists and fetches the versions pinned in `data/versions.lock`.
+Each download is checked against its recorded size and SHA-256.
+
+```bash
+python -m pyflayer data list
+python -m pyflayer data fetch 1.20.4
+python -m pyflayer data fetch --all
+pyflayer-data list
+```
+
+Use `--cache-dir` or `PYFLAYER_CACHE_DIR` to change the cache, and set
+`PYFLAYER_DATA_DIR` to the printed path before loading the fetched version. Exit codes are
+`0` success, `1` data/download error and `2` invalid arguments. See
+[Packaging and version data](../../versions/packaging.md).
+
 ## CLI: `pyflayer-connect`
 
 Joins a server, prints chat, optionally sends one message, and exits after a timeout.
