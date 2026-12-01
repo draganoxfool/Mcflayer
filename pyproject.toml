@@ -52,6 +52,7 @@ include = [
   "mkdocs.yml",
   "requirements-docs.txt",
   ".importlinter",
+  "tools/hatch_build.py",
 ]
 
 [tool.pytest.ini_options]
