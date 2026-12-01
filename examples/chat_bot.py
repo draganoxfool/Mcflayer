@@ -4,12 +4,14 @@ Usage:
     python examples/chat_bot.py <host> [port] [username]
 
 The bot uses offline-mode authentication by default. It documents the smallest useful shape of a
-mcflayer program: create a Bot, register handlers with ``@bot.event``, ``connect()``, then ``run()``.
+mcflayer program: create a Bot, register handlers with ``@bot.event``, ``connect()``, then
+``run()``.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import sys
 
 from pyflayer import Bot
@@ -40,7 +42,5 @@ if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "play.example.net"
     target_port = int(sys.argv[2]) if len(sys.argv) > 2 else 25565
     name = sys.argv[3] if len(sys.argv) > 3 else "Steve"
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main(target, target_port, name))
-    except KeyboardInterrupt:
-        pass

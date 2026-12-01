@@ -32,7 +32,7 @@ async def main(host: str, port: int, username: str) -> None:
             path = await asyncio.wait_for(handle, timeout=60)
         except NoPath:
             print("no path found")
-        except asyncio.TimeoutError:
+        except TimeoutError:
             print("path did not finish within 60 s")
             handle.cancel("example timeout")
         else:
